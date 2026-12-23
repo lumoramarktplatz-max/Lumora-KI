@@ -880,6 +880,7 @@ Object.assign(I18N.de, {
   wk_mix:'Gemischt', wk_questions:'Fragen', wk_fill:'Lückentext', wk_calc:'Rechnen', wk_multiple:'Multiple Choice',
   wsName:'Name', wsDate:'Datum', wsScore:'Punkte', wsSolutions:'Lösungen', wsPrint:'Drucken / Als PDF speichern', wsWithSol:'Lösungen mit drucken', wsClose:'Schließen', wsFromChat:'Arbeitsblatt als PDF', e_worksheet_failed:'Das Arbeitsblatt konnte nicht erstellt werden. Versuche es noch einmal.',
   authSubLogin:'Melde dich an, um mit Lumora zu chatten.', authSubReg:'Erstelle dein kostenloses Lumora-Konto.', tn_papier:'Papier', tn_klassisch:'Klassisch', tn_buch:'Buch', tn_buero:'Büro', tn_himmel:'Himmel', tn_kreide:'Kreidetafel', tn_lavendel:'Lavendel', tn_minze:'Minze', tn_mitternacht:'Mitternacht', tn_kupfer:'Kupfer', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Strg + Enter',
+  mkIntentWs:'Ich erstelle dein Arbeitsblatt zum Thema „{n}“ … das dauert einen Moment.', mkIntentOpen:'Dafür öffne ich das Erstellen-Fenster. Prüfe das Thema und tippe auf den Knopf.',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -905,6 +906,7 @@ Object.assign(I18N.en, {
   wk_mix:'Mixed', wk_questions:'Questions', wk_fill:'Fill in the gaps', wk_calc:'Calculations', wk_multiple:'Multiple choice',
   wsName:'Name', wsDate:'Date', wsScore:'Score', wsSolutions:'Solutions', wsPrint:'Print / Save as PDF', wsWithSol:'Print solutions too', wsClose:'Close', wsFromChat:'Worksheet as PDF', e_worksheet_failed:'The worksheet could not be created. Please try again.',
   authSubLogin:'Sign in to chat with Lumora.', authSubReg:'Create your free Lumora account.', tn_papier:'Paper', tn_klassisch:'Classic', tn_buch:'Book', tn_buero:'Office', tn_himmel:'Sky', tn_kreide:'Chalkboard', tn_lavendel:'Lavender', tn_minze:'Mint', tn_mitternacht:'Midnight', tn_kupfer:'Copper', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Ctrl + Enter',
+  mkIntentWs:'I am creating your worksheet about "{n}" … this takes a moment.', mkIntentOpen:'I am opening the Create window for that. Check the topic and tap the button.',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1393,11 +1395,55 @@ $('col').addEventListener('dragover', e => e.preventDefault());
 $('col').addEventListener('drop', e => { const fs = [...(e.dataTransfer?.files || [])]; if (fs.some(f => f.type.startsWith('image/'))) { e.preventDefault(); addFiles(fs); } });
 
 let LAST_USER_TEXT = '';
+/* ---------- "Mache mir ein Arbeitsblatt / eine Präsentation / ein Bild" direkt im Chat ---------- */
+const MAKE_VERB = /\b(mach\w*|erstell\w*|bau\w*|generier\w*|erzeug\w*|schreib\w*|create|make|build|generate|draw|ustvari\w*|naredi\w*|cr[ée]e\w*|fais|fabrique\w*|haz\w*|crea\w*|genera\w*|opret\w*|lav\w*|maak\w*|skapa\w*|g[öo]r|lag|luo|stw[óo]rz|vytvo[řr]\w*|stvori\w*|k[ée]sz[ií]ts\w*|olu[şs]tur\w*|создай\w*|сделай\w*|створи\w*|зроби\w*)\b|(?:作成|作って|做|制作|生成|만들|إنشاء|اصنع)/i;
+const MAKE_KINDS = [
+  ['ws', /arbeitsblatt|[üu]e?bungsblatt|worksheet|delovni list|fiche d.exercices|ficha de ejercicios|scheda di lavoro|arbejdsark|werkblad|arbetsblad|arbeidsark|tehtävämoniste|karta pracy|pracovní list|radni listić|feladatlap|çalışma kâğıdı|рабочий лист|робочий аркуш|ワークシート|练习单|ورقة عمل/i],
+  ['pres', /pr[äa]sentation|powerpoint|\bfolien\b|presentation|slides|predstavitev|pr[ée]sentation|presentaci[óo]n|presentazione|apresenta[çc][ãa]o|præsentation|presentatie|esitys|prezentac|prezentaci|bemutat|sunum|презентаци|プレゼン|演示文稿|عرض تقديمي/i],
+  ['img', /\b(bild|foto|zeichnung|image|picture|drawing|painting|slika|imagen|immagine|imagem|billede|afbeelding|bilde|kuva|obraz|obrázek|kép|resim|изображени\w*|картинк\w*|зображення|малюнок)\b|画像|イラスト|图片|圖片|صورة/i],
+];
+function detectMake(text) {
+  if (text.length > 220 || !MAKE_VERB.test(text)) return null;
+  for (const [k, re] of MAKE_KINDS) if (re.test(text)) return k;
+  return null;
+}
+function makeTopic(text) {
+  const strong = /(?:^|\s)(?:über|zum thema|zum thema:|about|regarding|sur le sujet de|sur|sobre|om|over|na temat|o temi|o|про|на тему|о)\s+(.{3,})$/i;
+  const weak = /(?:^|\s)(?:zu|zum|zur|für|von|on|of|about|for|na|de|di)\s+(.{3,})$/i;
+  let m = text.match(strong) || text.match(weak);
+  let topic = m ? m[1] : '';
+  topic = topic.replace(/^(?:über|zum thema|about)\s+/i, '').replace(/[.?!]+$/, '').trim();
+  return topic.slice(0, 300);
+}
+async function handleMake(kind, text) {
+  chat.querySelector('.hint')?.remove();
+  add('user', text);
+  const bot = add('bot', '');
+  const topic = makeTopic(text);
+  if (kind === 'ws' && topic.length >= 3) {
+    bot.textContent = '⏳ ' + t('mkIntentWs', { n: topic });
+    try {
+      const r = await fetch('/api/worksheet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic, grade: '', kind: 'mix', count: 10 }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { bot.textContent = '⚠️ ' + errText(j.detail); return; }
+      bot.textContent = '📄 ' + j.title;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.style.cssText = 'display:block;margin-top:10px;padding:8px 16px';
+      b.textContent = '🖨 ' + t('wsPrint'); b.onclick = () => showWorksheet(j); bot.appendChild(b);
+      showWorksheet(j);
+    } catch (e) { bot.textContent = '⚠️ ' + t('connErr'); }
+    return;
+  }
+  bot.textContent = '🎨 ' + t('mkIntentOpen');
+  openCreate();
+  const field = { ws: 'mkwsp', pres: 'mkpresp', img: 'mkimgp' }[kind];
+  const el = $(field); if (el) { el.value = topic || text.slice(0, 300); el.scrollIntoView(); }
+}
 async function submit(regen) {
   const text = regen === true ? '' : input.value.trim();
   if (regen !== true) LAST_USER_TEXT = text;
   const pics = PICS.slice();
   if ((!text && !pics.length && regen !== true) || send.disabled) return;
+  if (regen !== true && !pics.length) { const kind = detectMake(text); if (kind) { input.value = ''; grow(); handleMake(kind, text); return; } }
   send.disabled = true;
   try {
     if (currentId === null) {
