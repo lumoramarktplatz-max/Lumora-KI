@@ -68,6 +68,7 @@ def datenschutz() -> str:
 <h2>2. Welche Daten wir verarbeiten</h2>
 <ul>
 <li><b>Konto:</b> Benutzername und Passwort. Das Passwort wird nur als Hash (scrypt) gespeichert, nie im Klartext.</li>
+<li><b>Alter:</b> Dein Geburtsjahr. Wir brauchen es, damit Lumora Kinder und Jugendliche altersgerecht behandelt und bestimmte Themen nicht beantwortet. Das Geburtsjahr ist für andere Nutzer nicht sichtbar.</li>
 <li><b>Chats:</b> Deine Nachrichten und die Antworten der KI, damit du deine Gespräche später wieder öffnen kannst. Bilder, die du anhängst, werden nur zur Beantwortung an die KI gesendet und nicht dauerhaft gespeichert.</li>
 <li><b>Nutzung:</b> Wie viele Tokens du heute verbraucht hast (für das Gratis-Limit).</li>
 <li><b>Abo:</b> Ob und bis wann du Pro hast, sowie Kennungen bei Stripe. Kartendaten erhalten wir nicht, sie liegen allein bei Stripe.</li>
@@ -114,44 +115,90 @@ Schreibe dazu an {_v("LEGAL_EMAIL")}. Du kannst dich außerdem bei der Aufsichts
 
 
 def agb() -> str:
-    return _page("Nutzungsbedingungen", f"""
+    return _page("Nutzungsbedingungen", """
 <h1>Nutzungsbedingungen</h1>
 <small>Stand: Dezember 2026</small>
-<h2>1. Anbieter</h2>
-<p>{_v("LEGAL_NAME")}, {_v("LEGAL_ADDRESS")}<br>E-Mail: {_v("LEGAL_EMAIL")}</p>
 
-<h2>2. Leistung</h2>
-<p>Lumora ist ein Chat mit künstlicher Intelligenz. Es gibt einen kostenlosen Plan mit einem Tageslimit und ein kostenpflichtiges Abo „Pro“ mit stärkerer KI und ohne dieses Limit.
-Funktionen, Modelle und Limits können sich ändern. Wir bemühen uns um eine hohe Verfügbarkeit, können sie aber nicht garantieren.</p>
+<h2>1. Geltungsbereich und Anbieter</h2>
+<p>Diese Bedingungen gelten für die Nutzung von Lumora (Webseite und Chat mit künstlicher Intelligenz). Wer Lumora anbietet, steht im <a href="/impressum">Impressum</a>.
+Mit der Registrierung oder der Nutzung akzeptierst du diese Bedingungen. Abweichende Bedingungen von dir gelten nicht.</p>
 
-<h2>3. Hinweis zur KI</h2>
-<p>Du chattest mit einer KI, nicht mit einem Menschen (ausgenommen die Support-Nachrichten, die ein Mensch beantwortet). Die Antworten können falsch, unvollständig oder veraltet sein.
-Prüfe wichtige Angaben selbst. Lumora gibt keine Rechts-, Medizin- oder Finanzberatung.</p>
+<h2>2. Leistungen</h2>
+<p>Lumora bietet einen Chat, in dem du Fragen stellst und Antworten einer künstlichen Intelligenz erhältst, auch zu Bildern, die du hochlädst.
+Es gibt einen kostenlosen Plan mit einem Tageslimit und das kostenpflichtige Abo „Pro“ mit stärkerer KI und ohne dieses Limit.
+Funktionen, verwendete KI-Modelle, Limits und Designs können sich ändern, ohne dass sich dadurch der Kern des Dienstes ändert.</p>
 
-<h2>4. Konto und Mindestalter</h2>
-<p>Du musst mindestens 11 Jahre alt sein. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern. Du bist für dein Passwort verantwortlich und gibst es nicht weiter.
-Du kannst dein Konto jederzeit selbst löschen (Konto → Konto löschen).</p>
+<h2>3. Verfügbarkeit und Wartung</h2>
+<p>Wir bemühen uns, Lumora möglichst durchgehend anzubieten. Eine bestimmte Verfügbarkeit versprechen wir nicht. Wartungen, Störungen bei Dienstleistern
+(zum Beispiel KI-Anbietern, Hosting oder Zahlungsabwicklung) und Überlastung können den Dienst zeitweise einschränken.
+Im kostenlosen Plan kann die KI bei hoher Nachfrage kurz überlastet sein. Dann wiederholt Lumora die Anfrage selbst oder bittet dich, es später erneut zu versuchen.</p>
 
-<h2>5. Erlaubte Nutzung</h2>
-<p>Nicht erlaubt sind insbesondere: rechtswidrige Inhalte, Belästigung, Betrug, das Umgehen von Limits, automatisierte Massenabfragen und Angriffe auf den Dienst.
-Bei Verstößen können wir ein Konto sperren oder löschen.</p>
+<h2>4. Hinweis zur KI</h2>
+<p>Du chattest mit einer KI und nicht mit einem Menschen, ausgenommen die Nachrichten des Supports, die ein Mensch beantwortet.
+Die Antworten werden automatisch erzeugt. Sie können falsch, unvollständig, veraltet oder missverständlich sein, auch wenn sie sicher klingen.
+Prüfe wichtige Angaben selbst. Lumora gibt keine Rechts-, Medizin-, Steuer- oder Finanzberatung und ersetzt keine Fachperson.
+Gib in den Chat keine sensiblen Daten ein (zum Beispiel Passwörter, Ausweis- oder Kartennummern).</p>
 
-<h2>6. Pro-Abo, Preis und Zahlung</h2>
+<h2>5. Konto, Alter und Jugendschutz</h2>
 <ul>
-<li>Der Preis wird dir vor dem Kauf angezeigt. Pro läuft monatlich und verlängert sich automatisch, bis du kündigst.</li>
-<li>Die Zahlung läuft über Stripe. Wir erhalten keine Kartendaten.</li>
-<li>Du kannst jederzeit im Konto kündigen. Pro bleibt dann bis zum Ende der bezahlten Zeit aktiv. Bereits bezahlte Zeiträume werden grundsätzlich nicht anteilig erstattet.</li>
-<li>Aktionen, zum Beispiel gratis Probetage, gelten nur zu den angezeigten Bedingungen.</li>
-<li>Ein gesetzliches Widerrufsrecht, soweit es für dich besteht, bleibt unberührt. Schreibe dazu an {_v("LEGAL_EMAIL")}.</li>
+<li>Du musst mindestens 11 Jahre alt sein. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern oder Erziehungsberechtigten.</li>
+<li>Bei der Registrierung gibst du dein Geburtsjahr an. Es muss stimmen. Falsche Angaben sind nicht erlaubt und können zur Sperre führen.</li>
+<li>Abhängig vom Alter verändert Lumora seine Antworten. Für Kinder und Jugendliche sind sie einfacher gehalten, und Themen, die nicht für ihr Alter geeignet sind,
+werden nicht beantwortet. Das ist eine Schutzmaßnahme und keine Garantie. Eltern bleiben für die Aufsicht verantwortlich.</li>
+<li>Du bist für die Geheimhaltung deines Passworts verantwortlich. Teile es nicht. Wenn du einen Missbrauch vermutest, ändere das Passwort und melde dich beim Support.</li>
+<li>Pro Person genügt ein Konto. Konten dürfen nicht verkauft oder übertragen werden.</li>
+<li>Du kannst dein Konto jederzeit selbst löschen (Konto → Konto löschen).</li>
 </ul>
 
-<h2>7. Haftung</h2>
-<p>Wir haften nur für Vorsatz und grobe Fahrlässigkeit, soweit das Gesetz es zulässt. Für Inhalte der KI-Antworten und für Folgen, die du daraus ziehst, übernehmen wir keine Haftung.
-Zwingende gesetzliche Rechte, besonders von Verbraucherinnen und Verbrauchern, bleiben unberührt.</p>
+<h2>6. Erlaubte und verbotene Nutzung</h2>
+<p>Du darfst Lumora für legale, persönliche Zwecke nutzen. Nicht erlaubt sind insbesondere:</p>
+<ul>
+<li>rechtswidrige, hasserfüllte, bedrohende, diskriminierende oder pornografische Inhalte, und Inhalte, die Kinder gefährden;</li>
+<li>Anleitungen zu Straftaten, Gewalt, Waffen, Betrug, Schadsoftware oder Selbstverletzung;</li>
+<li>das Ausspähen oder Belästigen anderer Personen und das Ausgeben als eine andere Person;</li>
+<li>das Umgehen von Limits, Altersregeln, Sperren oder Sicherheitsfunktionen;</li>
+<li>automatisierte Massenabfragen, Angriffe, Tests auf Schwachstellen ohne unsere Erlaubnis und das Überlasten des Dienstes;</li>
+<li>das Hochladen von Bildern oder Texten, an denen du keine Rechte hast oder die Rechte anderer verletzen.</li>
+</ul>
 
-<h2>8. Änderungen</h2>
-<p>Wir können diese Bedingungen ändern. Wesentliche Änderungen kündigen wir in Lumora an. Wenn du danach weiter nutzt, gelten die neuen Bedingungen.</p>
+<h2>7. Deine Inhalte und Rechte</h2>
+<p>Die Inhalte, die du eingibst oder hochlädst, bleiben deine. Du räumst uns das Recht ein, sie zu verarbeiten, an die eingesetzten KI-Anbieter weiterzugeben und zu speichern,
+soweit das nötig ist, um dir den Dienst zu bieten. Du bist dafür verantwortlich, dass du dazu berechtigt bist. Antworten der KI darfst du für eigene Zwecke verwenden.
+Wir garantieren nicht, dass sie frei von Rechten Dritter sind oder dass ähnliche Antworten nicht auch anderen gegeben werden.</p>
 
-<h2>9. Anwendbares Recht</h2>
-<p>Es gilt Schweizer Recht. Gerichtsstand ist Basel, soweit das Gesetz nichts anderes zwingend vorsieht (zum Beispiel für Verbraucher mit Wohnsitz in der EU).</p>
+<h2>8. Pro-Abo, Preis und Zahlung</h2>
+<ul>
+<li>Der aktuelle Preis wird dir vor dem Kauf angezeigt. Pro läuft monatlich und verlängert sich automatisch um einen Monat, bis du kündigst.</li>
+<li>Die Zahlung läuft über Stripe. Wir erhalten und speichern keine Kartendaten.</li>
+<li>Du kannst jederzeit im Konto kündigen. Pro bleibt dann bis zum Ende der bereits bezahlten Zeit aktiv. Danach wechselt dein Konto in den kostenlosen Plan.
+Bereits bezahlte Zeiträume werden grundsätzlich nicht anteilig erstattet.</li>
+<li>Preisänderungen gelten nur für neue Laufzeiten und nur, nachdem wir sie dir angezeigt haben. Du kannst vor der nächsten Verlängerung kündigen.</li>
+<li>Gratis-Aktionen (zum Beispiel Probetage) gelten nur zu den angezeigten Bedingungen und meist nur einmal pro Person. Danach läuft das Abo zum normalen Preis weiter, wenn du nicht kündigst.</li>
+<li>Schlägt eine Zahlung fehl, kann Pro enden. Dein Konto und deine Chats bleiben erhalten.</li>
+<li>Ein gesetzliches Widerrufsrecht, soweit es für dich besteht, bleibt unberührt. Schreibe uns dazu über die E-Mail-Adresse im Impressum.</li>
+</ul>
+
+<h2>9. Sperre und Beendigung</h2>
+<p>Wenn du gegen diese Bedingungen verstößt, können wir Inhalte entfernen, dein Konto zeitweise sperren oder dauerhaft löschen, bei schweren Verstößen auch ohne Vorwarnung.
+Ein bezahltes Abo wird dann beendet. Ob und wie viel erstattet wird, entscheiden wir im Einzelfall und nach dem Gesetz. Wir können Lumora ganz oder teilweise einstellen.
+Dann informieren wir dich nach Möglichkeit rechtzeitig vorher und beenden laufende Abos.</p>
+
+<h2>10. Support</h2>
+<p>Bei Fragen oder Problemen schreibst du dem Support über Lumora (Konto → Support) oder an die E-Mail-Adresse im Impressum. Wir antworten, sobald wir können, einen Anspruch auf eine bestimmte Antwortzeit gibt es nicht.</p>
+
+<h2>11. Datenschutz</h2>
+<p>Wie wir mit deinen Daten umgehen, steht in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+
+<h2>12. Haftung</h2>
+<p>Wir haften für Vorsatz und grobe Fahrlässigkeit sowie in den Fällen, in denen das Gesetz eine Haftung zwingend vorsieht (zum Beispiel für Personenschäden).
+Im Übrigen ist die Haftung ausgeschlossen, soweit das Gesetz es zulässt. Das gilt insbesondere für Inhalte und Folgen von KI-Antworten, für Schäden durch Ausfälle des Dienstes
+oder von Dienstleistern und für Datenverlust, wenn du keine eigene Kopie wichtiger Inhalte angelegt hast. Zwingende Rechte von Verbraucherinnen und Verbrauchern bleiben unberührt.</p>
+
+<h2>13. Änderungen der Bedingungen</h2>
+<p>Wir können diese Bedingungen aus sachlichen Gründen ändern, zum Beispiel wegen neuer Funktionen, geänderter Gesetze oder Anforderungen von Dienstleistern.
+Wesentliche Änderungen kündigen wir in Lumora an. Wenn du danach weiter nutzt, gelten die neuen Bedingungen. Wenn du nicht einverstanden bist, kannst du dein Konto löschen und, falls vorhanden, dein Abo kündigen.</p>
+
+<h2>14. Schlussbestimmungen</h2>
+<p>Es gilt Schweizer Recht unter Ausschluss des Kollisionsrechts. Gerichtsstand ist Basel, soweit das Gesetz nichts anderes zwingend vorsieht (zum Beispiel für Verbraucher mit Wohnsitz in der EU,
+die sich auf die zwingenden Rechte ihres Wohnsitzstaates berufen können). Sollte eine Bestimmung unwirksam sein, bleibt der Rest wirksam. Anstelle der unwirksamen Bestimmung gilt eine wirksame, die dem Zweck am nächsten kommt.</p>
 """)

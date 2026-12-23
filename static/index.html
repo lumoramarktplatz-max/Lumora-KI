@@ -373,6 +373,8 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   }
   #consent { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(8,10,28,.62); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
   #consent.open { display:flex; }
+  .agegate { position:fixed; inset:0; z-index:900; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(8,10,28,.62); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+  .agegate.open { display:flex; }
   .ccbox { width:min(460px,100%); text-align:center; padding:30px 26px; border-radius:28px; background:var(--sidem); color:var(--text); border:1px solid var(--line); box-shadow:0 30px 90px var(--shadow); animation:pop .4s both; }
   html[data-glass="1"] .ccbox { background:linear-gradient(135deg,var(--lg-sheen),rgba(255,255,255,0) 45%), var(--lg-tint2); border-color:var(--lg-border); -webkit-backdrop-filter:blur(40px) saturate(150%); backdrop-filter:blur(40px) saturate(150%); box-shadow:inset 0 1px 0 var(--lg-edge), 0 30px 90px var(--shadow); }
   .ccbox .orb { width:64px; height:64px; }
@@ -412,6 +414,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   <p id="asub">Melde dich an, um mit Lumora zu chatten.</p>
   <input id="user" placeholder="Benutzername" autocomplete="username" required>
   <input id="pass" type="password" placeholder="Passwort (min. 8 Zeichen)" autocomplete="current-password" required>
+  <input id="byear" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Geburtsjahr" autocomplete="off" style="display:none">
   <div id="err"></div>
   <button id="abtn" class="primary">Anmelden</button>
   <button id="toggle" type="button" class="link">Noch kein Konto? Registrieren</button>
@@ -445,6 +448,13 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 <div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a> · <a href="/agb" target="_blank" rel="noopener">AGB</a></div>
   <div class="ccbtns"><button id="ccno" class="ghost" type="button"></button><button id="ccyes" class="primary" type="button"></button></div>
 </div></div>
+<div id="agegate" class="agegate"><form class="ccbox" id="ageform">
+  <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
+  <h2 id="agetitle"></h2><p id="agetext"></p>
+  <input id="agein" type="number" inputmode="numeric" min="1900" max="2100" required style="width:100%;margin-bottom:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--text);font:inherit;text-align:center">
+  <p id="ageerr" class="ccwarn" style="display:block;min-height:1.2em"></p>
+  <div class="ccbtns"><button class="primary" type="submit" id="agesave"></button></div>
+</form></div>
 <div id="toast"></div>
 
 <script src="/static/i18n.js"></script>
@@ -760,13 +770,14 @@ function setMode(reg) {
   $('toggle').textContent = reg ? t('toLogin') : t('toRegister');
   $('pass').autocomplete = reg ? 'new-password' : 'current-password';
   $('err').textContent = '';
+  $('byear').style.display = reg ? '' : 'none'; $('byear').required = reg; $('byear').placeholder = t('ageYear');
 }
 $('toggle').onclick = () => setMode(!registering);
 $('auth').addEventListener('submit', async e => {
   e.preventDefault();
   const res = await fetch(registering ? '/api/register' : '/api/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: $('user').value, password: $('pass').value }),
+    body: JSON.stringify(registering ? { username: $('user').value, password: $('pass').value, birth_year: parseInt($('byear').value, 10) || null } : { username: $('user').value, password: $('pass').value }),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) { $('err').textContent = errText(j.detail); return; }
@@ -930,6 +941,7 @@ function toast(msg) {
 async function refreshMe() {
   try { acct = await (await api('/api/me')).json(); } catch (e) { return; }
   renderMe();
+  if (acct.age_known === false) askAge();
   if ($('modal').classList.contains('open') && $('modal').dataset.view === 'account') renderAccount();
   pollSupport();
 }
@@ -1372,6 +1384,20 @@ $('mbody').addEventListener('click', async e => {
   }
   else if (a === 'revoke') { if (!confirm('Pro wirklich entziehen?')) return; j = await adminPost('/api/admin/users/' + id + '/revoke'); }
   if (j) { openAdmin(); refreshMe(); }
+});
+
+/* ---------- Alter nachfragen (Konten ohne Geburtsjahr) ---------- */
+function askAge() {
+  if ($('agegate').classList.contains('open')) return;
+  $('agetitle').textContent = t('ageTitle'); $('agetext').textContent = t('ageText'); $('agein').placeholder = t('ageYear'); $('agesave').textContent = t('ageSave');
+  $('agegate').classList.add('open');
+}
+$('ageform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/account/age', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth_year: parseInt($('agein').value, 10) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok && j.detail !== 'age_set') { $('ageerr').textContent = errText(j.detail); if (j.detail === 'age_too_young') { await fetch('/api/logout', { method: 'POST' }); setTimeout(() => location.reload(), 2500); } return; }
+  $('agegate').classList.remove('open'); acct.age_known = true;
 });
 
 /* ---------- Cookie-Zustimmung: ohne Zustimmung keine Nutzung ---------- */

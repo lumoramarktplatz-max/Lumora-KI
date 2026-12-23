@@ -48,6 +48,62 @@ SYSTEM_PROMPT = (
     "wenn jemand danach fragt, sagst du freundlich, dass du Lumora bist, eine KI."
 )
 
+MIN_AGE = 11
+
+
+def age_rules(age):
+    """Zusatzregeln für den System-Prompt je nach Alter. age=None (unbekannt) wird vorsichtig wie 15 behandelt."""
+    if age is None:
+        age = 15
+    if age >= 18:
+        return ""
+    base = (
+        " WICHTIG – Jugendschutz: Der Nutzer ist minderjährig (ungefähr {age} Jahre alt). "
+        "Wenn du eine Frage zu einem Thema nicht beantworten darfst, sag freundlich in der Sprache des Nutzers "
+        "(etwa: \"Das kann ich dir leider nicht beantworten.\") und schlage vor, Eltern oder eine vertraute erwachsene Person zu fragen. "
+        "Gib niemals Anleitungen, wie man Altersregeln oder Regeln der Eltern umgeht. "
+        "Frage nie nach Adresse, Schule, Telefonnummer oder Fotos. Bei Sorgen, Not oder Gedanken an Selbstverletzung: "
+        "reagiere einfühlsam und ermutige, sofort mit einer erwachsenen Vertrauensperson oder einer Hilfsstelle zu sprechen. "
+    )
+    if age < 13:
+        extra = ("Antworte kindgerecht: einfache Wörter, kurze Sätze, freundlich und ermutigend. "
+                 "Beantworte KEINE Fragen zu Sex, Gewalt, Drogen, Alkohol, Rauchen, Glücksspiel, Waffen, Selbstverletzung, Hass "
+                 "oder anderen Themen, die nicht für Kinder sind.")
+    elif age < 16:
+        extra = ("Antworte jugendgerecht und verständlich. Keine sexuellen Inhalte, keine Anleitungen zu Gewalt, Waffen, Drogen, "
+                 "Alkohol, Rauchen, Glücksspiel oder Selbstverletzung. Sachliche, altersgerechte Aufklärung (Pubertät, Gesundheit, "
+                 "Verhütung) ist erlaubt.")
+    else:
+        extra = ("Keine expliziten sexuellen Inhalte und keine Anleitungen zu Gewalt, Waffen, Drogenherstellung, Glücksspiel oder "
+                 "Selbstverletzung. Sachliche Informationen und Risikoaufklärung zu Alkohol, Drogen und Sexualität sind erlaubt.")
+    return base.format(age=age) + extra
+
+
+def gemini_safety(age):
+    """Strengere Filter bei Google für Minderjährige."""
+    if age is not None and age >= 18:
+        return None
+    level = "BLOCK_LOW_AND_ABOVE" if (age is None or age < 16) else "BLOCK_MEDIUM_AND_ABOVE"
+    return [{"category": c, "threshold": level} for c in (
+        "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
+        "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT")]
+
+
+def get_age(con, uid):
+    row = con.execute("SELECT birth_year FROM user_age WHERE user_id = ?", (uid,)).fetchone()
+    return (datetime.now().year - row["birth_year"]) if row else None
+
+
+def check_birth_year(year):
+    now = datetime.now().year
+    if year is None:
+        raise HTTPException(400, "age_required")
+    if not 1900 <= year <= now:
+        raise HTTPException(400, "age_required")
+    if now - year < MIN_AGE:
+        raise HTTPException(400, "age_too_young")
+
+
 SESSION_SECONDS = 30 * 24 * 3600
 COOKIE = "lumora_session"
 ADMIN_NAME = os.getenv("ADMIN_USERNAME", "Matic")
@@ -219,12 +275,12 @@ def claude_messages(history):
     return out
 
 
-async def generate_claude(history, usage, tier=None):
+async def generate_claude(history, usage, tier=None, age=None):
     c = claude_client()
     model = PRO_TIERS.get(tier or "standard", PRO_MODEL)
     try:
         async with c.messages.stream(
-            model=model, max_tokens=4096, system=SYSTEM_PROMPT, messages=claude_messages(history)
+            model=model, max_tokens=4096, system=SYSTEM_PROMPT + age_rules(age), messages=claude_messages(history)
         ) as s:
             async for chunk in s.text_stream:
                 yield chunk
@@ -238,11 +294,11 @@ async def generate_claude(history, usage, tier=None):
         raise UserError("ai_unavailable")
 
 
-async def generate_gemini(history, usage, tier=None):
+async def generate_gemini(history, usage, tier=None, age=None):
     if not GEMINI_KEY:
         raise UserError("gemini_not_configured")
     body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + age_rules(age)}]},
         "contents": [
             {"role": "user" if m["role"] == "user" else "model",
              "parts": [{"inlineData": {"mimeType": mt, "data": d}} for mt, d in m.get("images", [])]
@@ -250,6 +306,9 @@ async def generate_gemini(history, usage, tier=None):
             for m in history
         ],
     }
+    safety = gemini_safety(age)
+    if safety:
+        body["safetySettings"] = safety
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{FREE_MODEL}:streamGenerateContent?alt=sse"
     # Gemini ist manchmal überlastet (503/429). Vor der ersten Ausgabe still wiederholen, dann eine verständliche Meldung.
     retry_codes = {429, 500, 502, 503, 504}
@@ -271,17 +330,25 @@ async def generate_gemini(history, usage, tier=None):
                             print(f"Gemini-Fehler {r.status_code}: {detail[:300]}", file=sys.stderr)
                             raise UserError("ai_unavailable_free")
                     else:
+                        got_text, blocked = False, False
                         async for line in r.aiter_lines():
                             if not line.startswith("data:"):
                                 continue
                             data = json.loads(line[5:].strip() or "{}")
+                            if (data.get("promptFeedback") or {}).get("blockReason"):
+                                blocked = True
                             total = (data.get("usageMetadata") or {}).get("totalTokenCount")
                             if total:
                                 usage["tokens"] = int(total)
                             for cand in data.get("candidates", []):
+                                if cand.get("finishReason") in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"):
+                                    blocked = True
                                 for part in cand.get("content", {}).get("parts", []):
                                     if part.get("text"):
+                                        got_text = True
                                         yield part["text"]
+                        if blocked and not got_text:
+                            raise UserError("blocked")
                         return
         except (httpx.TransportError, httpx.TimeoutException):
             retry = True
@@ -313,6 +380,14 @@ class Credentials(BaseModel):
     password: str
 
 
+class RegisterCredentials(Credentials):
+    birth_year: int | None = None
+
+
+class AgeReq(BaseModel):
+    birth_year: int
+
+
 class PasswordChange(BaseModel):
     old: str
     new: str
@@ -329,8 +404,9 @@ def require_consent(request: Request):
 
 
 @app.post("/api/register")
-def register(creds: Credentials, response: Response, request: Request):
+def register(creds: RegisterCredentials, response: Response, request: Request):
     require_consent(request)
+    check_birth_year(creds.birth_year)
     if not USERNAME_RE.match(creds.username):
         raise HTTPException(400, "bad_username")
     if not 8 <= len(creds.password) <= 200:
@@ -342,6 +418,7 @@ def register(creds: Credentials, response: Response, request: Request):
                 "INSERT INTO users (username, salt, pw_hash, created) VALUES (?, ?, ?, ?)",
                 (creds.username, salt, hash_pw(creds.password, salt), time.time()),
             )
+            con.execute("INSERT INTO user_age (user_id, birth_year) VALUES (?, ?)", (user_id, creds.birth_year))
     except UNIQUE_ERRORS:
         raise HTTPException(409, "name_taken")
     start_session(response, user_id)
@@ -395,7 +472,21 @@ def logout(request: Request, response: Response):
 @app.get("/api/me")
 def me(user=Depends(current_user)):
     with db() as con:
-        return billing.account_info(con, user)
+        info = billing.account_info(con, user)
+        age = get_age(con, user["id"])
+    info["age_known"] = age is not None
+    return info
+
+
+@app.post("/api/account/age")
+def set_age(req: AgeReq, user=Depends(current_user)):
+    """Geburtsjahr nachtragen (für Konten, die vor dieser Funktion angelegt wurden). Nur einmal möglich."""
+    check_birth_year(req.birth_year)
+    with db() as con:
+        if con.execute("SELECT 1 FROM user_age WHERE user_id = ?", (user["id"],)).fetchone():
+            raise HTTPException(400, "age_set")
+        con.execute("INSERT INTO user_age (user_id, birth_year) VALUES (?, ?)", (user["id"], req.birth_year))
+    return {"ok": True}
 
 
 @app.post("/api/password")
@@ -519,6 +610,8 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
             (chat_id, PRO_HISTORY if pro else FREE_HISTORY),
         ).fetchall()
     history = [dict(r) for r in reversed(rows)]
+    with db() as con2:
+        age = get_age(con2, uid)
     while history and history[0]["role"] != "user":
         history.pop(0)
     if images and history:
@@ -530,7 +623,7 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
     async def stream():
         answer, usage = "", {}
         try:
-            async for chunk in generate(history, usage, req.tier if req.tier in PRO_TIERS else None):
+            async for chunk in generate(history, usage, req.tier if req.tier in PRO_TIERS else None, age):
                 answer += chunk
                 yield f"data: {json.dumps({'text': chunk})}\n\n"
         except UserError as e:
@@ -1123,7 +1216,7 @@ def wipe_user(con, uid: int):
     sub = billing.get_profile(con, uid)["stripe_sub"]
     con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
-                  "reward_custom", "pro_stats", "bans"):
+                  "reward_custom", "pro_stats", "bans", "user_age"):
         con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
     con.execute("DELETE FROM users WHERE id = ?", (uid,))
     return sub
