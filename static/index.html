@@ -856,6 +856,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 
 <script src="/static/i18n.js"></script>
 <script src="/static/i18n2.js"></script>
+<script src="/static/i18n3.js"></script>
 <script>
 Object.assign(I18N.de, {
   moreDesigns:'Weitere Designs', ocean:'Ozean', sunset:'Sonnenuntergang', forest:'Wald', graphite:'Graphit', pearl:'Perlmutt',
@@ -878,6 +879,7 @@ Object.assign(I18N.de, {
   wg_any:'Egal', wg_1:'Grundschule (1–4)', wg_2:'Klasse 5–6', wg_3:'Klasse 7–9', wg_4:'Klasse 10–13', wg_5:'Erwachsene',
   wk_mix:'Gemischt', wk_questions:'Fragen', wk_fill:'Lückentext', wk_calc:'Rechnen', wk_multiple:'Multiple Choice',
   wsName:'Name', wsDate:'Datum', wsScore:'Punkte', wsSolutions:'Lösungen', wsPrint:'Drucken / Als PDF speichern', wsWithSol:'Lösungen mit drucken', wsClose:'Schließen', wsFromChat:'Arbeitsblatt als PDF', e_worksheet_failed:'Das Arbeitsblatt konnte nicht erstellt werden. Versuche es noch einmal.',
+  authSubLogin:'Melde dich an, um mit Lumora zu chatten.', authSubReg:'Erstelle dein kostenloses Lumora-Konto.', tn_papier:'Papier', tn_klassisch:'Klassisch', tn_buch:'Buch', tn_buero:'Büro', tn_himmel:'Himmel', tn_kreide:'Kreidetafel', tn_lavendel:'Lavendel', tn_minze:'Minze', tn_mitternacht:'Mitternacht', tn_kupfer:'Kupfer', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Strg + Enter',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -902,6 +904,7 @@ Object.assign(I18N.en, {
   wg_any:'Any', wg_1:'Primary school (1–4)', wg_2:'Grade 5–6', wg_3:'Grade 7–9', wg_4:'Grade 10–13', wg_5:'Adults',
   wk_mix:'Mixed', wk_questions:'Questions', wk_fill:'Fill in the gaps', wk_calc:'Calculations', wk_multiple:'Multiple choice',
   wsName:'Name', wsDate:'Date', wsScore:'Score', wsSolutions:'Solutions', wsPrint:'Print / Save as PDF', wsWithSol:'Print solutions too', wsClose:'Close', wsFromChat:'Worksheet as PDF', e_worksheet_failed:'The worksheet could not be created. Please try again.',
+  authSubLogin:'Sign in to chat with Lumora.', authSubReg:'Create your free Lumora account.', tn_papier:'Paper', tn_klassisch:'Classic', tn_buch:'Book', tn_buero:'Office', tn_himmel:'Sky', tn_kreide:'Chalkboard', tn_lavendel:'Lavender', tn_minze:'Mint', tn_mitternacht:'Midnight', tn_kupfer:'Copper', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Ctrl + Enter',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -963,6 +966,10 @@ function applyLang() {
   if (chat.querySelector('.hint')) hint();
   if (acct) renderMe();
   if ($('modal').classList.contains('open') && $('modal').dataset.view === 'account') renderAccount();
+  if ($('modal').classList.contains('open') && $('modal').dataset.view === 'settings' && typeof renderSettings === 'function') renderSettings();
+  if ($('modal').classList.contains('open') && $('modal').dataset.view === 'favs' && typeof renderFavs === 'function') renderFavs();
+  if ($('modal').classList.contains('open') && $('modal').dataset.view === 'create' && typeof renderCreate === 'function') renderCreate();
+  if (typeof fixActions === 'function') fixActions();
   if ($('main').style.display === 'flex') loadChats();
 }
 $('langbtn').onclick = e => { e.stopPropagation(); $('themes').classList.remove('open'); $('langs').classList.toggle('open'); };
@@ -1078,14 +1085,14 @@ function buildThemeMenu() {
   $('themes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === pref()));
   sep(t('plainDesigns'));
   for (const id of ['papier', 'klassisch', 'buch', 'buero', 'himmel', 'terminal', 'kreide']) {
-    addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + THEMES[id].name + '</span>');
+    addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + t('tn_' + id) + '</span>');
   }
   sep(t('moreDesigns'));
   for (const [id, key] of [['ozean', 'ocean'], ['sonnenuntergang', 'sunset'], ['wald', 'forest'], ['graphit', 'graphite'], ['perlmutt', 'pearl']]) {
     addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + t(key) + '</span>');
   }
   for (const id of ['neon', 'rose', 'mitternacht', 'kupfer', 'lavendel', 'minze']) {
-    addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + THEMES[id].name + '</span>');
+    addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + t('tn_' + id) + '</span>');
   }
   $('themes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === pref()));
   sep(t('style'));
@@ -1259,7 +1266,7 @@ chat.addEventListener('click', () => $('side').classList.remove('open'));
 function setMode(reg) {
   registering = reg;
   $('atitle').textContent = reg ? t('createTitle') : t('welcome');
-  $('asub').textContent = reg ? 'Erstelle dein kostenloses Lumora-Konto.' : 'Melde dich an, um mit Lumora zu chatten.';
+  $('asub').textContent = reg ? t('authSubReg') : t('authSubLogin');
   $('abtn').textContent = reg ? t('register') : t('login');
   $('toggle').textContent = reg ? t('toLogin') : t('toRegister');
   $('pass').autocomplete = reg ? 'new-password' : 'current-password';

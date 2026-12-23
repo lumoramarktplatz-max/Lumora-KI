@@ -1593,9 +1593,9 @@ async def datenschutz_page():
 async def index():
     """Startseite; i18n.js bekommt eine Versionsnummer, damit Browser nach Updates nie eine alte Datei benutzen."""
     try:
-        ver = str(int(max(os.path.getmtime("static/i18n.js"), os.path.getmtime("static/i18n2.js"))))
+        ver = str(int(max(os.path.getmtime("static/i18n.js"), os.path.getmtime("static/i18n2.js"), os.path.getmtime("static/i18n3.js"))))
         with open("static/index.html", encoding="utf-8") as f:
-            html = f.read().replace('src="/static/i18n.js"', f'src="/static/i18n.js?v={ver}"').replace('src="/static/i18n2.js"', f'src="/static/i18n2.js?v={ver}"')
+            html = f.read().replace('src="/static/i18n.js"', f'src="/static/i18n.js?v={ver}"').replace('src="/static/i18n2.js"', f'src="/static/i18n2.js?v={ver}"').replace('src="/static/i18n3.js"', f'src="/static/i18n3.js?v={ver}"')
     except OSError:
         return FileResponse("static/index.html")
     return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
