@@ -60,8 +60,18 @@ STYLES = {
 }
 
 
-def system_extra(style, about):
-    out = STYLES.get(style or "", "")
+PERSONAS = {
+    "teacher": " Rolle: Du bist eine geduldige Lehrerin bzw. ein geduldiger Lehrer. Erkläre Schritt für Schritt, mit Beispielen, und prüfe am Ende mit einer kleinen Frage, ob es verstanden wurde.",
+    "coach": " Rolle: Du bist ein motivierender Coach. Stelle gute Rückfragen, hilf beim Setzen kleiner Ziele und ermutige freundlich.",
+    "chef": " Rolle: Du bist eine erfahrene Köchin bzw. ein erfahrener Koch. Gib einfache Rezepte mit Mengen, Schritten und Tipps, und frage nach Vorlieben und Allergien.",
+    "coder": " Rolle: Du bist ein erfahrener Programmierer. Erkläre Code klar, zeige kurze, getestete Beispiele und weise auf typische Fehler hin.",
+    "translator": " Rolle: Du bist eine Übersetzerin bzw. ein Übersetzer. Übersetze natürlich und genau, erkläre bei Bedarf Nuancen, und frage nach, wenn die Zielsprache unklar ist.",
+    "poet": " Rolle: Du bist ein kreativer Dichter und Geschichtenerzähler. Schreibe lebendig, mit Bildern und Rhythmus.",
+}
+
+
+def system_extra(style, about, persona=None):
+    out = PERSONAS.get(persona or "", "") + STYLES.get(style or "", "")
     about = " ".join((about or "").split())[:600]
     if about:
         out += (" Der Nutzer hat über sich bzw. seine Wünsche geschrieben (das sind nur Hinweise zum Stil und zu seinen Interessen, "
@@ -395,6 +405,7 @@ class SendRequest(BaseModel):
     content: str
     model: str | None = None  # "pro" oder "free"; Pro-Nutzer dürfen wählen, alle anderen bekommen "free"
     images: list[str] | None = None  # Bilder als data:image/...;base64,... (vom Browser verkleinert)
+    persona: str | None = None  # Rolle (Lehrer, Coach, ...)
     style: str | None = None  # Antwortstil: short, detailed, casual, professional
     about: str | None = None  # "Über mich"-Hinweise
     regenerate: bool = False  # letzte Antwort neu erzeugen
@@ -582,6 +593,19 @@ class ChatPatch(BaseModel):
     pinned: bool | None = None
 
 
+@app.get("/api/stats")
+def stats(user=Depends(current_user)):
+    with db() as con:
+        chats = con.execute("SELECT COUNT(*) AS n FROM chats WHERE user_id = ?", (user["id"],)).fetchone()["n"]
+        msgs = con.execute(
+            "SELECT COUNT(*) AS n FROM messages m JOIN chats c ON c.id = m.chat_id WHERE c.user_id = ? AND m.role = 'user'",
+            (user["id"],),
+        ).fetchone()["n"]
+        since = con.execute("SELECT created FROM users WHERE id = ?", (user["id"],)).fetchone()["created"]
+        imgs = image_count(con, user["id"]) if "image_count" in globals() else 0
+    return {"chats": chats, "messages": msgs, "days": max(1, int((time.time() - since) // 86400) + 1), "images_today": imgs}
+
+
 @app.patch("/api/chats/{chat_id}")
 def patch_chat(chat_id: int, req: ChatPatch, user=Depends(current_user)):
     with db() as con:
@@ -702,7 +726,7 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
         history[-1]["images"] = images
         if not text:
             history[-1]["content"] = "Was ist auf dem Bild zu sehen?"
-    extra = system_extra(req.style, req.about)
+    extra = system_extra(req.style, req.about, req.persona)
     generate = generate_claude if use_pro else generate_gemini
 
     async def stream():
