@@ -209,26 +209,44 @@ async def generate_gemini(history, usage):
         ],
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{FREE_MODEL}:streamGenerateContent?alt=sse"
-    async with httpx.AsyncClient(timeout=httpx.Timeout(120.0), transport=GEMINI_TRANSPORT) as http:
-        async with http.stream("POST", url, json=body, headers={"x-goog-api-key": GEMINI_KEY}) as r:
-            if r.status_code != 200:
-                detail = (await r.aread()).decode(errors="replace")
-                try:
-                    detail = json.loads(detail)["error"]["message"]
-                except Exception:
-                    pass
-                raise RuntimeError(f"Gemini-Fehler {r.status_code}: {detail[:300]}")
-            async for line in r.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                data = json.loads(line[5:].strip() or "{}")
-                total = (data.get("usageMetadata") or {}).get("totalTokenCount")
-                if total:
-                    usage["tokens"] = int(total)
-                for cand in data.get("candidates", []):
-                    for part in cand.get("content", {}).get("parts", []):
-                        if part.get("text"):
-                            yield part["text"]
+    # Gemini ist manchmal überlastet (503/429). Vor der ersten Ausgabe still wiederholen, dann eine verständliche Meldung.
+    retry_codes = {429, 500, 502, 503, 504}
+    delays = [1.0, 2.5, 5.0]
+    for attempt in range(len(delays) + 1):
+        retry = False
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(120.0), transport=GEMINI_TRANSPORT) as http:
+                async with http.stream("POST", url, json=body, headers={"x-goog-api-key": GEMINI_KEY}) as r:
+                    if r.status_code != 200:
+                        detail = (await r.aread()).decode(errors="replace")
+                        try:
+                            detail = json.loads(detail)["error"]["message"]
+                        except Exception:
+                            pass
+                        if r.status_code in retry_codes:
+                            retry = True
+                        else:
+                            print(f"Gemini-Fehler {r.status_code}: {detail[:300]}", file=sys.stderr)
+                            raise UserError("ai_unavailable_free")
+                    else:
+                        async for line in r.aiter_lines():
+                            if not line.startswith("data:"):
+                                continue
+                            data = json.loads(line[5:].strip() or "{}")
+                            total = (data.get("usageMetadata") or {}).get("totalTokenCount")
+                            if total:
+                                usage["tokens"] = int(total)
+                            for cand in data.get("candidates", []):
+                                for part in cand.get("content", {}).get("parts", []):
+                                    if part.get("text"):
+                                        yield part["text"]
+                        return
+        except (httpx.TransportError, httpx.TimeoutException):
+            retry = True
+        if attempt >= len(delays):
+            break
+        await asyncio.sleep(delays[attempt])
+    raise UserError("gemini_busy")
 
 
 @asynccontextmanager
