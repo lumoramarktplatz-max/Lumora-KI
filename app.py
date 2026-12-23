@@ -15,7 +15,7 @@ import httpx
 from anthropic import AnthropicError, AsyncAnthropic
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -189,12 +189,41 @@ def log_claude_error(e: Exception):
     print(f"Claude-Fehler: {type(e).__name__}: {str(e)[:300]} | Ursache: {e.__cause__!r}"[:600], file=sys.stderr, flush=True)
 
 
+IMAGE_RE = re.compile(r"^data:(image/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$")
+MAX_IMAGES, MAX_IMAGE_CHARS = 3, 2_500_000
+
+
+def parse_images(images):
+    """Prüft die Bilder aus der Anfrage und gibt (mime, base64) zurück; sonst Fehler."""
+    out = []
+    for src in (images or []):
+        m = IMAGE_RE.match(src or "")
+        if not m or len(src) > MAX_IMAGE_CHARS:
+            raise HTTPException(400, "image_bad")
+        out.append((m.group(1), m.group(2)))
+    if len(out) > MAX_IMAGES:
+        raise HTTPException(400, "image_bad")
+    return out
+
+
+def claude_messages(history):
+    out = []
+    for m in history:
+        imgs = m.get("images")
+        if imgs:
+            blocks = [{"type": "image", "source": {"type": "base64", "media_type": mt, "data": d}} for mt, d in imgs]
+            out.append({"role": m["role"], "content": blocks + [{"type": "text", "text": m["content"]}]})
+        else:
+            out.append({"role": m["role"], "content": m["content"]})
+    return out
+
+
 async def generate_claude(history, usage, tier=None):
     c = claude_client()
     model = PRO_TIERS.get(tier or "standard", PRO_MODEL)
     try:
         async with c.messages.stream(
-            model=model, max_tokens=4096, system=SYSTEM_PROMPT, messages=history
+            model=model, max_tokens=4096, system=SYSTEM_PROMPT, messages=claude_messages(history)
         ) as s:
             async for chunk in s.text_stream:
                 yield chunk
@@ -214,7 +243,9 @@ async def generate_gemini(history, usage, tier=None):
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [
-            {"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]}
+            {"role": "user" if m["role"] == "user" else "model",
+             "parts": [{"inlineData": {"mimeType": mt, "data": d}} for mt, d in m.get("images", [])]
+             + [{"text": m["content"]}]}
             for m in history
         ],
     }
@@ -272,6 +303,7 @@ app = FastAPI(title="Lumora-KI", lifespan=lifespan)
 class SendRequest(BaseModel):
     content: str
     model: str | None = None  # "pro" oder "free"; Pro-Nutzer dürfen wählen, alle anderen bekommen "free"
+    images: list[str] | None = None  # Bilder als data:image/...;base64,... (vom Browser verkleinert)
     tier: str | None = None  # nur Pro: "fast", "standard" oder "max"
 
 
@@ -444,11 +476,17 @@ def save_answer(chat_id: int, uid: int, answer: str, used: int, pro: bool):
 @app.post("/api/chats/{chat_id}/messages")
 def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
     text = req.content.strip()
-    if not text:
+    images = parse_images(req.images)
+    if not text and not images:
         raise HTTPException(400, "msg_empty")
     if len(text) > 20000:
         raise HTTPException(400, "msg_long")
     uid = user["id"]
+    # Bilder werden nicht gespeichert (Datenbank bleibt klein): im Verlauf bleibt nur ein Hinweis
+    stored = text
+    if images:
+        mark = "🖼 Bild" if len(images) == 1 else f"🖼 {len(images)} Bilder"
+        stored = f"{text}\n\n{mark}" if text else mark
     with db() as con:
         chat = owned_chat(con, chat_id, uid)
         now = time.time()
@@ -461,10 +499,10 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
                 raise HTTPException(429, "limit_reached")
         con.execute(
             "INSERT INTO messages (chat_id, role, content, created) VALUES (?, 'user', ?, ?)",
-            (chat_id, text, now),
+            (chat_id, stored, now),
         )
         if chat["title"] == "Neuer Chat":
-            title = " ".join(text.split())[:40] or "Neuer Chat"
+            title = " ".join(stored.split())[:40] or "Neuer Chat"
             con.execute("UPDATE chats SET title = ? WHERE id = ?", (title, chat_id))
         con.execute("UPDATE chats SET updated = ? WHERE id = ?", (now, chat_id))
         rows = con.execute(
@@ -474,6 +512,10 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
     history = [dict(r) for r in reversed(rows)]
     while history and history[0]["role"] != "user":
         history.pop(0)
+    if images and history:
+        history[-1]["images"] = images
+        if not text:
+            history[-1]["content"] = "Was ist auf dem Bild zu sehen?"
     generate = generate_claude if use_pro else generate_gemini
 
     async def stream():
@@ -488,7 +530,7 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
             yield f"data: {json.dumps({'error': str(e)})}\n\n"
         finally:
             if answer:
-                used = usage.get("tokens") or (sum(len(m["content"]) for m in history) + len(answer)) // 3
+                used = usage.get("tokens") or (sum(len(m["content"]) for m in history) + len(answer)) // 3 + 800 * len(images)
                 await run_in_threadpool(save_answer, chat_id, uid, answer, used, pro)
         yield "data: [DONE]\n\n"
 
@@ -1100,7 +1142,14 @@ async def health():
 
 @app.get("/")
 async def index():
-    return FileResponse("static/index.html")
+    """Startseite; i18n.js bekommt eine Versionsnummer, damit Browser nach Updates nie eine alte Datei benutzen."""
+    try:
+        ver = str(int(os.path.getmtime("static/i18n.js")))
+        with open("static/index.html", encoding="utf-8") as f:
+            html = f.read().replace('src="/static/i18n.js"', f'src="/static/i18n.js?v={ver}"')
+    except OSError:
+        return FileResponse("static/index.html")
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
