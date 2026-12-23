@@ -29,6 +29,12 @@ GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 # Gratis-Plan -> Gemini, Pro-Plan -> Claude
 FREE_MODEL = os.getenv("LUMORA_FREE_MODEL") or os.getenv("LUMORA_MODEL") or "gemini-4-hydrogen"
 PRO_MODEL = os.getenv("LUMORA_PRO_MODEL") or "claude-sonnet-5-5"
+# Pro-Nutzer dürfen die Stufe wählen: schnell, standard (= PRO_MODEL), stärkste
+PRO_TIERS = {
+    "fast": os.getenv("LUMORA_FAST_MODEL") or "claude-haiku-5-5",
+    "standard": PRO_MODEL,
+    "max": os.getenv("LUMORA_MAX_MODEL") or "claude-opus-5-6",
+}
 FREE_HISTORY, PRO_HISTORY = 16, 60  # wie viele frühere Nachrichten mitgeschickt werden
 SYSTEM_PROMPT = (
     "Du bist Lumora, eine freundliche und hilfreiche KI. "
@@ -69,6 +75,9 @@ def current_user(request: Request):
         ).fetchone()
     if not row:
         raise HTTPException(401, "not_logged_in")
+    with db() as con:
+        if con.execute("SELECT 1 FROM bans WHERE user_id = ?", (row["id"],)).fetchone():
+            raise HTTPException(401, "not_logged_in")
     return dict(row)
 
 
@@ -180,11 +189,12 @@ def log_claude_error(e: Exception):
     print(f"Claude-Fehler: {type(e).__name__}: {str(e)[:300]} | Ursache: {e.__cause__!r}"[:600], file=sys.stderr, flush=True)
 
 
-async def generate_claude(history, usage):
+async def generate_claude(history, usage, tier=None):
     c = claude_client()
+    model = PRO_TIERS.get(tier or "standard", PRO_MODEL)
     try:
         async with c.messages.stream(
-            model=PRO_MODEL, max_tokens=4096, system=SYSTEM_PROMPT, messages=history
+            model=model, max_tokens=4096, system=SYSTEM_PROMPT, messages=history
         ) as s:
             async for chunk in s.text_stream:
                 yield chunk
@@ -198,7 +208,7 @@ async def generate_claude(history, usage):
         raise UserError("ai_unavailable")
 
 
-async def generate_gemini(history, usage):
+async def generate_gemini(history, usage, tier=None):
     if not GEMINI_KEY:
         raise UserError("gemini_not_configured")
     body = {
@@ -262,6 +272,7 @@ app = FastAPI(title="Lumora-KI", lifespan=lifespan)
 class SendRequest(BaseModel):
     content: str
     model: str | None = None  # "pro" oder "free"; Pro-Nutzer dürfen wählen, alle anderen bekommen "free"
+    tier: str | None = None  # nur Pro: "fast", "standard" oder "max"
 
 
 class Credentials(BaseModel):
@@ -324,6 +335,8 @@ def login(creds: Credentials, response: Response):
             con.c.commit()
             raise HTTPException(401, "login_failed")
         con.execute("DELETE FROM login_fails WHERE username = ?", (name,))
+        if con.execute("SELECT 1 FROM bans WHERE user_id = ?", (row["id"],)).fetchone():
+            raise HTTPException(403, "banned")
     start_session(response, row["id"])
     return {"username": row["username"]}
 
@@ -466,7 +479,7 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
     async def stream():
         answer, usage = "", {}
         try:
-            async for chunk in generate(history, usage):
+            async for chunk in generate(history, usage, req.tier if req.tier in PRO_TIERS else None):
                 answer += chunk
                 yield f"data: {json.dumps({'text': chunk})}\n\n"
         except UserError as e:
@@ -759,6 +772,10 @@ class PromoReq(BaseModel):
     ends: str | None = None  # Datum JJJJ-MM-TT, leer = unbegrenzt
 
 
+class BanReq(BaseModel):
+    ban: bool
+
+
 class GrantReq(BaseModel):
     days: int
 
@@ -775,6 +792,7 @@ def admin_overview(admin=Depends(require_admin)):
             "COALESCE(p.pro_until, 0) AS pro_until, COALESCE(p.auto_renew, 0) AS auto_renew, "
             "COALESCE(p.ended_reason, '') AS ended_reason, COALESCE(p.price_cents, 0) AS price_cents, "
             "COALESCE(st.hide_board, 0) AS hide_board, "
+            "(SELECT COUNT(*) FROM bans b WHERE b.user_id = u.id) AS banned, "
             "COALESCE((SELECT tokens FROM token_usage t WHERE t.user_id = u.id AND t.day = ?), 0) AS tokens_today "
             "FROM users u LEFT JOIN profiles p ON p.user_id = u.id LEFT JOIN pro_stats st ON st.user_id = u.id "
             "ORDER BY u.id DESC LIMIT 500",
@@ -1025,6 +1043,47 @@ async def admin_revoke(uid: int, admin=Depends(require_admin)):
         return billing.revoke_pro(con, uid)
 
     sub = await in_db(revoke)
+    if sub and billing.payments_mode() == "stripe":
+        try:
+            await billing.stripe_cancel_now(sub)
+        except Exception:
+            pass
+    return {"ok": True}
+
+
+@app.post("/api/admin/users/{uid}/ban")
+def admin_ban(uid: int, req: BanReq, admin=Depends(require_admin)):
+    with db() as con:
+        if not con.execute("SELECT 1 FROM users WHERE id = ?", (uid,)).fetchone():
+            raise HTTPException(404, "Nutzer nicht gefunden")
+        if uid == admin["id"] or billing.is_admin(billing.get_profile(con, uid)):
+            raise HTTPException(400, "Admins können nicht gesperrt werden.")
+        if req.ban:
+            if not con.execute("SELECT 1 FROM bans WHERE user_id = ?", (uid,)).fetchone():
+                con.execute("INSERT INTO bans (user_id, created) VALUES (?, ?)", (uid, time.time()))
+            con.execute("DELETE FROM sessions WHERE user_id = ?", (uid,))
+        else:
+            con.execute("DELETE FROM bans WHERE user_id = ?", (uid,))
+    return {"ok": True}
+
+
+@app.delete("/api/admin/users/{uid}")
+async def admin_delete_user(uid: int, admin=Depends(require_admin)):
+    """Löscht ein Konto samt Chats, Nachrichten, Support und Abo-Daten (Abo wird bei Stripe beendet)."""
+    def wipe(con):
+        if not con.execute("SELECT 1 FROM users WHERE id = ?", (uid,)).fetchone():
+            raise HTTPException(404, "Nutzer nicht gefunden")
+        if uid == admin["id"] or billing.is_admin(billing.get_profile(con, uid)):
+            raise HTTPException(400, "Admins können nicht gelöscht werden.")
+        sub = billing.get_profile(con, uid)["stripe_sub"]
+        con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
+        for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
+                      "reward_custom", "pro_stats", "bans"):
+            con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
+        con.execute("DELETE FROM users WHERE id = ?", (uid,))
+        return sub
+
+    sub = await in_db(wipe)
     if sub and billing.payments_mode() == "stripe":
         try:
             await billing.stripe_cancel_now(sub)

@@ -221,6 +221,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   #status .mswitch { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin-inline-start:8px; background:var(--glass); }
   #status .mswitch button { background:none; border:0; color:var(--muted); font:inherit; font-size:13px; font-weight:700; padding:5px 16px; cursor:pointer; text-decoration:none; transition:.2s; }
   #status .mswitch button:hover { color:var(--text); text-decoration:none; }
+  #status #tier { margin-inline-start:8px; background:var(--glass); color:var(--text); border:1px solid var(--line); border-radius:999px; font:inherit; font-size:13px; font-weight:700; padding:5px 12px; cursor:pointer; }
   #status .mswitch button.on { background:var(--grad); color:#fff; box-shadow:0 2px 10px var(--pshadow); }
   #reward { position:fixed; inset:0; width:100%; height:100%; z-index:300; pointer-events:none; display:none; }
   #lbbtn { font-size:15px; padding:4px 11px; line-height:1.6; }
@@ -548,17 +549,31 @@ async function api(url, opts) {
   if (r.status === 401) { showAuth(); throw new Error('auth'); }
   return r;
 }
+/* Ideen des Tages: jeden Tag eine andere Auswahl (Deutsch/Englisch; andere Sprachen nutzen die festen Vorschläge) */
+const DAILY = {
+  de: [['🌌','Erzähl mir etwas Verblüffendes über das Weltall'],['🍝','Was kann ich heute Leckeres kochen?'],['🧠','Erkläre mir etwas, das ich heute lernen kann'],['✈️','Plane mir einen Wochenendtrip'],['💪','Gib mir einen kurzen Trainingsplan für zu Hause'],['📖','Empfiehl mir ein gutes Buch oder einen Film'],['😄','Erzähl mir einen guten Witz'],['🎨','Hilf mir bei einer kreativen Idee für ein Geschenk'],['💼','Schreib mir eine höfliche E-Mail'],['🐾','Erzähl mir etwas Spannendes über Tiere'],['🌍','Lerne mit mir fünf Wörter in einer neuen Sprache'],['🧩','Gib mir ein kleines Rätsel'],['🏛️','Was ist an diesem Tag in der Geschichte passiert?'],['💡','Wie kann ich mich besser konzentrieren?']],
+  en: [['🌌','Tell me something mind-blowing about space'],['🍝','What can I cook today?'],['🧠','Teach me something new today'],['✈️','Plan a weekend trip for me'],['💪','Give me a short home workout plan'],['📖','Recommend a good book or movie'],['😄','Tell me a good joke'],['🎨','Help me with a creative gift idea'],['💼','Write a polite email for me'],['🐾','Tell me something fascinating about animals'],['🌍','Teach me five words in a new language'],['🧩','Give me a little riddle'],['🏛️','What happened on this day in history?'],['💡','How can I focus better?']],
+};
+function dailyIdeas() {
+  const pool = DAILY[LANG] || DAILY[LANG === 'de' ? 'de' : 'en'] || DAILY.en;
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const out = [];
+  for (let i = 0; i < 4; i++) out.push(pool[(day * 4 + i) % pool.length]);
+  return out;
+}
 function hint() {
   chat.innerHTML = '';
   const h = document.createElement('div');
   h.className = 'hint';
   h.innerHTML = '<div class="orb"><svg width="40" height="40" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>' +
     '<h1></h1><p></p><div class="chips"></div>';
-  h.querySelector('h1').textContent = t('hello'); h.querySelector('p').textContent = t('helloSub');
-  for (const [emoji, key] of SUGGESTIONS) {
+  const name = ($('uname') && $('uname').textContent) || (acct && acct.username);
+  h.querySelector('h1').textContent = name ? t('helloName', { n: name }) : t('hello'); h.querySelector('p').textContent = t('helloSub');
+  const ideas = (LANG === 'de' || LANG === 'en') ? dailyIdeas() : SUGGESTIONS.map(([e, k]) => [e, t(k)]);
+  for (const [emoji, text] of ideas) {
     const c = document.createElement('button');
-    c.type = 'button'; c.className = 'chip'; c.textContent = emoji + ' ' + t(key);
-    c.onclick = () => { input.value = t(key); grow(); input.focus(); };
+    c.type = 'button'; c.className = 'chip'; c.textContent = emoji + ' ' + text;
+    c.onclick = () => { input.value = text; grow(); input.focus(); };
     h.querySelector('.chips').appendChild(c);
   }
   chat.appendChild(h);
@@ -676,7 +691,7 @@ async function submit() {
     const res = await api('/api/chats/' + currentId + '/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: text, model: MODEL }),
+      body: JSON.stringify({ content: text, model: MODEL, tier: TIER }),
     });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
@@ -724,6 +739,8 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) {
 let acct = null;
 let SUP = { unread: 0, admin_unread: 0 };
 let MODEL = (() => { try { return localStorage.getItem('lumora-model') === 'free' ? 'free' : 'pro'; } catch (e) { return 'pro'; } })();
+let TIER = (() => { try { const v = localStorage.getItem('lumora-tier'); return ['fast', 'standard', 'max'].includes(v) ? v : 'standard'; } catch (e) { return 'standard'; } })();
+const TIER_NAMES = { fast: '⚡ Haiku 5.5', standard: 'Sonnet 5.5', max: '🧠 Opus 5.6' };
 const money = (c, cur) => (c / 100).toFixed(2) + ' ' + cur;
 const dateStr = ts => new Date(ts * 1000).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 const tok = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(n);
@@ -757,7 +774,10 @@ function renderMe() {
   pb.classList.toggle('pro', pro);
   const st = $('status');
   if (pro) {
-    st.innerHTML = '<span></span><span class="mswitch"><button type="button" data-m="pro"></button><button type="button" data-m="free"></button></span>';
+    st.innerHTML = '<span></span><span class="mswitch"><button type="button" data-m="pro"></button><button type="button" data-m="free"></button></span>' +
+      '<select id="tier" aria-label="Modell">' + Object.entries(TIER_NAMES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select>';
+    const tsel = $('tier'); tsel.value = TIER; tsel.style.display = MODEL === 'pro' ? '' : 'none';
+    tsel.onchange = () => { TIER = tsel.value; try { localStorage.setItem('lumora-tier', TIER); } catch (e) {} };
     st.firstChild.innerHTML = '✦ <b>' + t('pro') + '</b> · ' + t('unlimited');
     st.querySelectorAll('.mswitch button').forEach(b => {
       b.textContent = b.dataset.m === 'pro' ? '✦ ' + t('pro') : t('free');
@@ -1010,13 +1030,15 @@ async function openAdmin() {
     (p.ends_at ? ' · bis ' + dateStr(p.ends_at - 86400) : '') + ' ' + (p.active ? '<span class="tag pro">aktiv</span>' : '<span class="tag">aus</span>') +
     '<div class="row2"><button class="btn" data-a="ptoggle" data-id="' + p.id + '">' + (p.active ? 'Ausschalten' : 'Einschalten') + '</button>' +
     '<button class="btn danger" data-a="pdel" data-id="' + p.id + '">Löschen</button></div></div>').join('') || '<p class="muted">Noch keine Aktion.</p>';
-  const users = j.users.map(u => '<tr><td>' + esc(u.username) + (u.is_admin ? ' <span class="tag">Admin</span>' : '') + '</td><td>' +
+  const users = j.users.map(u => '<tr><td>' + esc(u.username) + (u.is_admin ? ' <span class="tag">Admin</span>' : '') + (u.banned ? ' <span class="tag">gesperrt</span>' : '') + '</td><td>' +
     (u.pro ? '<span class="tag pro">Pro</span>' + (u.is_admin ? '' : '<br><small class="muted">bis ' + dateStr(u.pro_until) + (u.auto_renew ? ' ↻' : '') + '</small>') : '<span class="tag">Gratis</span>') +
     '</td><td>' + tok(u.tokens_today) + '</td><td>' + (u.is_admin ? '' :
     '<button class="btn" data-a="grant" data-id="' + u.id + '">+30 Tage</button> ' +
     '<button class="btn" data-a="rwuser" data-id="' + u.id + '" data-name="' + escA(u.username) + '" title="Belohnung nur für dieses Konto senden (auch ohne Pro)">🎁</button> ' +
     '<button class="btn" data-a="boarduser" data-id="' + u.id + '" data-hide="' + (u.hide_board ? 0 : 1) + '" title="In der Rangliste zeigen/verstecken">🏆' + (u.hide_board ? ' versteckt' : '') + '</button> ' +
-    (u.pro ? '<button class="btn danger" data-a="revoke" data-id="' + u.id + '">Entziehen</button>' : '')) + '</td></tr>').join('');
+    (u.pro ? '<button class="btn danger" data-a="revoke" data-id="' + u.id + '">Entziehen</button> ' : '') +
+    '<button class="btn" data-a="ban" data-id="' + u.id + '" data-ban="' + (u.banned ? 0 : 1) + '" data-name="' + escA(u.username) + '">' + (u.banned ? '🔓 Entsperren' : '🚫 Sperren') + '</button> ' +
+    '<button class="btn danger" data-a="deluser" data-id="' + u.id + '" data-name="' + escA(u.username) + '">🗑 Löschen</button>') + '</td></tr>').join('');
   $('mbody').innerHTML = '<h2>Admin-Bereich</h2><p class="muted">' + esc(modeTxt) + '</p>' +
     (j.db.persistent ? '<p class="muted">✓ Daten werden dauerhaft gespeichert' + (j.db.postgres ? ' (Postgres)' : '') + '. Updates löschen nichts.</p>' :
       '<div class="card warn"><b>⚠️ ACHTUNG: Die Datenbank ist NICHT dauerhaft!</b><br>Konten, Chats und Abos gehen bei jedem Update verloren. Trage auf Render <code>DATABASE_URL</code> (Neon) ein.</div>') +
@@ -1148,6 +1170,15 @@ $('mbody').addEventListener('click', async e => {
   else if (a === 'ptoggle') j = await adminPost('/api/admin/promos/' + id + '/toggle');
   else if (a === 'pdel') { if (!confirm('Aktion löschen?')) return; j = await adminPost('/api/admin/promos/' + id, null, 'DELETE'); }
   else if (a === 'grant') { j = await adminPost('/api/admin/users/' + id + '/grant', { days: 30 }); if (j) toast('✓ 30 Tage Pro vergeben'); }
+  else if (a === 'ban') {
+    const ban = b.dataset.ban === '1';
+    if (ban && !confirm('Konto „' + b.dataset.name + '“ sperren? Die Person wird sofort abgemeldet und kann sich nicht mehr einloggen.')) return;
+    j = await adminPost('/api/admin/users/' + id + '/ban', { ban }); if (j) toast(ban ? '🚫 Gesperrt' : '🔓 Entsperrt');
+  }
+  else if (a === 'deluser') {
+    if (!confirm('Konto „' + b.dataset.name + '“ ENDGÜLTIG löschen? Alle Chats und Daten dieser Person werden gelöscht. Das kann nicht rückgängig gemacht werden.')) return;
+    j = await adminPost('/api/admin/users/' + id, null, 'DELETE'); if (j) toast('🗑 Konto gelöscht');
+  }
   else if (a === 'revoke') { if (!confirm('Pro wirklich entziehen?')) return; j = await adminPost('/api/admin/users/' + id + '/revoke'); }
   if (j) { openAdmin(); refreshMe(); }
 });
