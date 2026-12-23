@@ -9,6 +9,7 @@ TODO = '<span class="todo">[bitte eintragen]</span>'
 DEFAULTS = {
     "LEGAL_NAME": "Matic Lojak",
     "LEGAL_ADDRESS": "St. Jakobs-Strasse 151\n4052 Basel\nSchweiz",
+    "LEGAL_EMAIL": "matic.lojak@icloud.com",
 }
 
 
