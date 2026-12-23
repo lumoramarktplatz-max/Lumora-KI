@@ -9,7 +9,7 @@
 function lumoraSeason(){var m=new Date().getMonth();return m>=2&&m<=4?'fruehling':m>=5&&m<=7?'sommer':m>=8&&m<=10?'herbst':'winter'}
 try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.dataset.theme=p==='auto'?lumoraSeason():p}catch(e){document.documentElement.dataset.theme=lumoraSeason()}
 </script>
-<script>try{document.documentElement.dataset.glass=localStorage.getItem('lumora-glass')==='0'?'0':'1'}catch(e){document.documentElement.dataset.glass='1'}</script>
+<script>try{var d=document.documentElement,f=['papier','klassisch','buch','buero','himmel','terminal','kreide'].indexOf(d.dataset.theme)>=0;d.dataset.flat=f?'1':'0';d.dataset.glass=(f||localStorage.getItem('lumora-glass')==='0')?'0':'1'}catch(e){document.documentElement.dataset.glass='1'}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3Cpath d='M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z' fill='white'/%3E%3C/svg%3E">
 <style>
   /* ===================== THEMES ===================== */
@@ -643,6 +643,111 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
     .msg { color:#000 !important; background:#fff !important; border:1px solid #bbb !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; break-inside:avoid; }
     .row { margin:8px 0 !important; } .av { display:none !important; }
   }
+
+  /* ===================== SCHLICHTE, NORMALE DESIGNS (ohne Farbwolken) ===================== */
+  html[data-theme="papier"] {
+    --bg:#ffffff; --text:#1f2328; --muted:#6b7280;
+    --glass:#f7f7f8; --glass2:#ececf0; --line:#e3e3e8;
+    --a:#2563eb; --b:#1d4ed8; --c:#1d4ed8; --link:#2563eb;
+    --grad:linear-gradient(135deg,#2563eb,#1d4ed8); --ubub:linear-gradient(135deg,#2563eb,#2563eb);
+    --b1:#ffffff; --b2:#ffffff; --b3:#ffffff; --bo:0;
+    --dot:rgba(20,30,50,.0); --hdr:#f7f7f8; --side:#f7f7f8; --sidem:#f7f7f8;
+    --glow:transparent; --glow2:transparent; --ring:#2563eb40; --pshadow:#2563eb30;
+    --shadow:rgba(0,0,0,0.12); --shadow2:rgba(0,0,0,0.07); --hl:rgba(255,255,255,0.5); --inp:#ececf0;
+    --icode:#ececf0; --icodec:#2563eb; --errc:#be123c; --thumb:#e3e3e8;
+    --l1:#2563eb; --l2:#1d4ed8; --h1a:#1f2328; --h1b:#2563eb; --h1c:#1d4ed8;
+    --font:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  html[data-theme="klassisch"] {
+    --bg:#e9edf0; --text:#1b2b24; --muted:#667781;
+    --glass:#ffffff; --glass2:#f0f2f5; --line:#d8dde0;
+    --a:#128c7e; --b:#0f7a6e; --c:#0f7a6e; --link:#128c7e;
+    --grad:linear-gradient(135deg,#128c7e,#0f7a6e); --ubub:linear-gradient(135deg,#128c7e,#128c7e);
+    --b1:#e9edf0; --b2:#e9edf0; --b3:#e9edf0; --bo:0;
+    --dot:rgba(20,30,50,.0); --hdr:#ffffff; --side:#ffffff; --sidem:#ffffff;
+    --glow:transparent; --glow2:transparent; --ring:#128c7e40; --pshadow:#128c7e30;
+    --shadow:rgba(0,0,0,0.12); --shadow2:rgba(0,0,0,0.07); --hl:rgba(255,255,255,0.5); --inp:#f0f2f5;
+    --icode:#f0f2f5; --icodec:#128c7e; --errc:#be123c; --thumb:#d8dde0;
+    --l1:#128c7e; --l2:#0f7a6e; --h1a:#1b2b24; --h1b:#128c7e; --h1c:#0f7a6e;
+    --font:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  html[data-theme="buch"] {
+    --bg:#f4ecd8; --text:#3b2f1e; --muted:#8a7656;
+    --glass:#fbf5e6; --glass2:#efe4c8; --line:#dccfae;
+    --a:#8b5a2b; --b:#74481f; --c:#74481f; --link:#8b5a2b;
+    --grad:linear-gradient(135deg,#8b5a2b,#74481f); --ubub:linear-gradient(135deg,#8b5a2b,#8b5a2b);
+    --b1:#f4ecd8; --b2:#f4ecd8; --b3:#f4ecd8; --bo:0;
+    --dot:rgba(20,30,50,.0); --hdr:#fbf5e6; --side:#fbf5e6; --sidem:#fbf5e6;
+    --glow:transparent; --glow2:transparent; --ring:#8b5a2b40; --pshadow:#8b5a2b30;
+    --shadow:rgba(0,0,0,0.12); --shadow2:rgba(0,0,0,0.07); --hl:rgba(255,255,255,0.5); --inp:#efe4c8;
+    --icode:#efe4c8; --icodec:#8b5a2b; --errc:#be123c; --thumb:#dccfae;
+    --l1:#8b5a2b; --l2:#74481f; --h1a:#3b2f1e; --h1b:#8b5a2b; --h1c:#74481f;
+    --font:Georgia,'Times New Roman',serif;
+  }
+  html[data-theme="buero"] {
+    --bg:#eef2f7; --text:#1e2a3a; --muted:#5f6f85;
+    --glass:#ffffff; --glass2:#e6ecf4; --line:#d5dde8;
+    --a:#1e3a5f; --b:#2c5282; --c:#2c5282; --link:#1e3a5f;
+    --grad:linear-gradient(135deg,#1e3a5f,#2c5282); --ubub:linear-gradient(135deg,#1e3a5f,#1e3a5f);
+    --b1:#eef2f7; --b2:#eef2f7; --b3:#eef2f7; --bo:0;
+    --dot:rgba(20,30,50,.0); --hdr:#ffffff; --side:#ffffff; --sidem:#ffffff;
+    --glow:transparent; --glow2:transparent; --ring:#1e3a5f40; --pshadow:#1e3a5f30;
+    --shadow:rgba(0,0,0,0.12); --shadow2:rgba(0,0,0,0.07); --hl:rgba(255,255,255,0.5); --inp:#e6ecf4;
+    --icode:#e6ecf4; --icodec:#1e3a5f; --errc:#be123c; --thumb:#d5dde8;
+    --l1:#1e3a5f; --l2:#2c5282; --h1a:#1e2a3a; --h1b:#1e3a5f; --h1c:#2c5282;
+    --font:'Segoe UI',Calibri,Arial,sans-serif;
+  }
+  html[data-theme="himmel"] {
+    --bg:#dff0ff; --text:#12324d; --muted:#5d7f9c;
+    --glass:#ffffff; --glass2:#eaf5ff; --line:#c3dcf2;
+    --a:#0284c7; --b:#0369a1; --c:#0369a1; --link:#0284c7;
+    --grad:linear-gradient(135deg,#0284c7,#0369a1); --ubub:linear-gradient(135deg,#0284c7,#0284c7);
+    --b1:#dff0ff; --b2:#dff0ff; --b3:#dff0ff; --bo:0;
+    --dot:rgba(20,30,50,.0); --hdr:#ffffff; --side:#ffffff; --sidem:#ffffff;
+    --glow:transparent; --glow2:transparent; --ring:#0284c740; --pshadow:#0284c730;
+    --shadow:rgba(0,0,0,0.12); --shadow2:rgba(0,0,0,0.07); --hl:rgba(255,255,255,0.5); --inp:#eaf5ff;
+    --icode:#eaf5ff; --icodec:#0284c7; --errc:#be123c; --thumb:#c3dcf2;
+    --l1:#0284c7; --l2:#0369a1; --h1a:#12324d; --h1b:#0284c7; --h1c:#0369a1;
+    --font:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  html[data-theme="terminal"] {
+    --bg:#0b0f0b; --text:#b8ffc8; --muted:#5f9c70;
+    --glass:#101610; --glass2:#162016; --line:#1f3a26;
+    --a:#33ff66; --b:#22c55e; --c:#22c55e; --link:#33ff66;
+    --grad:linear-gradient(135deg,#15803d,#22c55e); --ubub:linear-gradient(135deg,#15803d,#15803d);
+    --b1:#0b0f0b; --b2:#0b0f0b; --b3:#0b0f0b; --bo:0;
+    --dot:rgba(255,255,255,.0); --hdr:#101610; --side:#101610; --sidem:#101610;
+    --glow:transparent; --glow2:transparent; --ring:#33ff6640; --pshadow:#33ff6630;
+    --shadow:rgba(0,0,0,0.5); --shadow2:rgba(0,0,0,0.35); --hl:rgba(255,255,255,0.06); --inp:#162016;
+    --icode:#162016; --icodec:#33ff66; --errc:#fda4af; --thumb:#1f3a26;
+    --l1:#33ff66; --l2:#22c55e; --h1a:#b8ffc8; --h1b:#33ff66; --h1c:#22c55e;
+    --font:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+  }
+  html[data-theme="kreide"] {
+    --bg:#26352d; --text:#f1f5ee; --muted:#a9bdb0;
+    --glass:#2f4137; --glass2:#385046; --line:#44594c;
+    --a:#f4d35e; --b:#e8b923; --c:#e8b923; --link:#f4d35e;
+    --grad:linear-gradient(135deg,#4f8a64,#e8b923); --ubub:linear-gradient(135deg,#4f8a64,#4f8a64);
+    --b1:#26352d; --b2:#26352d; --b3:#26352d; --bo:0;
+    --dot:rgba(255,255,255,.0); --hdr:#2f4137; --side:#2f4137; --sidem:#2f4137;
+    --glow:transparent; --glow2:transparent; --ring:#f4d35e40; --pshadow:#f4d35e30;
+    --shadow:rgba(0,0,0,0.5); --shadow2:rgba(0,0,0,0.35); --hl:rgba(255,255,255,0.06); --inp:#385046;
+    --icode:#385046; --icodec:#f4d35e; --errc:#fda4af; --thumb:#44594c;
+    --l1:#f4d35e; --l2:#e8b923; --h1a:#f1f5ee; --h1b:#f4d35e; --h1c:#e8b923;
+    --font:'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive;
+  }
+
+  html[data-theme="papier"],html[data-theme="klassisch"],html[data-theme="buch"],html[data-theme="buero"],html[data-theme="himmel"],html[data-theme="terminal"],html[data-theme="kreide"] { font-family:var(--font); }
+  html[data-theme="papier"] textarea,html[data-theme="papier"] input,html[data-theme="papier"] button,html[data-theme="papier"] select,html[data-theme="klassisch"] textarea,html[data-theme="klassisch"] input,html[data-theme="klassisch"] button,html[data-theme="klassisch"] select,html[data-theme="buch"] textarea,html[data-theme="buch"] input,html[data-theme="buch"] button,html[data-theme="buch"] select,html[data-theme="buero"] textarea,html[data-theme="buero"] input,html[data-theme="buero"] button,html[data-theme="buero"] select,html[data-theme="himmel"] textarea,html[data-theme="himmel"] input,html[data-theme="himmel"] button,html[data-theme="himmel"] select,html[data-theme="terminal"] textarea,html[data-theme="terminal"] input,html[data-theme="terminal"] button,html[data-theme="terminal"] select,html[data-theme="kreide"] textarea,html[data-theme="kreide"] input,html[data-theme="kreide"] button,html[data-theme="kreide"] select { font-family:inherit; }
+  html[data-flat="1"] .aurora { display:none; }
+  html[data-flat="1"] header, html[data-flat="1"] #side, html[data-flat="1"] .box, html[data-flat="1"] .msg { -webkit-backdrop-filter:none; backdrop-filter:none; }
+  html[data-flat="1"] .msg { box-shadow:none; }
+  html[data-flat="1"] .box { box-shadow:0 1px 3px var(--shadow2); }
+  html[data-flat="1"] header { border-bottom:1px solid var(--line); }
+  html[data-flat="1"] .primary, html[data-flat="1"] #send { box-shadow:none; }
+  html[data-theme="terminal"] .msg, html[data-theme="terminal"] .box, html[data-theme="terminal"] header, html[data-theme="terminal"] #side { border-radius:6px; }
+  html[data-theme="terminal"] .primary, html[data-theme="terminal"] #send, html[data-theme="terminal"] .chip, html[data-theme="terminal"] .btn { border-radius:4px; }
+  html[data-theme="kreide"] .msg { border:1px dashed var(--line); }
 </style>
 </head>
 <body>
@@ -745,7 +850,7 @@ Object.assign(I18N.de, {
   persona:'Rolle', personaHint:'Lumora antwortet in dieser Rolle.', pe_none:'Normal', pe_teacher:'👩‍🏫 Lehrer', pe_coach:'💪 Coach', pe_chef:'👩‍🍳 Koch', pe_coder:'👨‍💻 Programmierer', pe_translator:'🌍 Übersetzer', pe_poet:'✍️ Dichter',
   sendKey:'Senden mit', sendEnter:'Enter', sendCtrl:'Strg + Enter', accent:'Eigene Farbe', accentHint:'Wähle deine Lieblingsfarbe für Knöpfe und Akzente.', pattern:'Hintergrund-Muster', pat_dots:'Punkte', pat_grid:'Gitter', pat_none:'Keins', compact:'Kompakter Modus', compactHint:'Engere Abstände, mehr Text auf dem Bildschirm.',
   stats:'Deine Zahlen', statChats:'Chats', statMsgs:'Nachrichten', statDays:'Tage dabei', listen:'Vorlesen', favAdd:'Merken', favSaved:'Gemerkt ✓', favs:'Favoriten', favsEmpty:'Noch keine Favoriten. Tippe unter einer Antwort auf ⭐ Merken.', print:'Drucken', sideToggle:'Seitenleiste ein/aus',
-  talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
+  plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
 Object.assign(I18N.en, {
@@ -765,7 +870,7 @@ Object.assign(I18N.en, {
   persona:'Role', personaHint:'Lumora answers in this role.', pe_none:'Normal', pe_teacher:'👩‍🏫 Teacher', pe_coach:'💪 Coach', pe_chef:'👩‍🍳 Chef', pe_coder:'👨‍💻 Programmer', pe_translator:'🌍 Translator', pe_poet:'✍️ Poet',
   sendKey:'Send with', sendEnter:'Enter', sendCtrl:'Ctrl + Enter', accent:'Custom colour', accentHint:'Pick your favourite colour for buttons and accents.', pattern:'Background pattern', pat_dots:'Dots', pat_grid:'Grid', pat_none:'None', compact:'Compact mode', compactHint:'Tighter spacing, more text on screen.',
   stats:'Your numbers', statChats:'Chats', statMsgs:'Messages', statDays:'Days with us', listen:'Read aloud', favAdd:'Save', favSaved:'Saved ✓', favs:'Favourites', favsEmpty:'No favourites yet. Tap ⭐ Save under an answer.', print:'Print', sideToggle:'Toggle sidebar',
-  talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
+  plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
 const chat = document.getElementById('chat');
@@ -847,6 +952,13 @@ const THEMES = {
   sonnenuntergang: { name: 'Sonnenuntergang', icon: '🌇', sw: 'linear-gradient(135deg,#f43f5e,#f59e0b)', color: '#1a0b1c' },
   wald:            { name: 'Wald',            icon: '🌲', sw: 'linear-gradient(135deg,#16a34a,#65a30d)', color: '#07140d' },
   graphit:         { name: 'Graphit',         icon: '🪨', sw: 'linear-gradient(135deg,#3b82f6,#6366f1)', color: '#0b0c10' },
+  papier:    { name: 'Papier',    icon: '📄', flat: true, sw: 'linear-gradient(135deg,#ffffff,#2563eb)', color: '#ffffff' },
+  klassisch: { name: 'Klassisch', icon: '💬', flat: true, sw: 'linear-gradient(135deg,#e9edf0,#128c7e)', color: '#e9edf0' },
+  buch:      { name: 'Buch',      icon: '📖', flat: true, sw: 'linear-gradient(135deg,#f4ecd8,#8b5a2b)', color: '#f4ecd8' },
+  buero:     { name: 'Büro',      icon: '💼', flat: true, sw: 'linear-gradient(135deg,#eef2f7,#1e3a5f)', color: '#eef2f7' },
+  himmel:    { name: 'Himmel',    icon: '☁️', flat: true, sw: 'linear-gradient(135deg,#dff0ff,#0284c7)', color: '#dff0ff' },
+  terminal:  { name: 'Terminal',  icon: '🖥️', flat: true, sw: 'linear-gradient(135deg,#0b0f0b,#33ff66)', color: '#0b0f0b' },
+  kreide:    { name: 'Kreidetafel', icon: '🧑‍🏫', flat: true, sw: 'linear-gradient(135deg,#26352d,#f4d35e)', color: '#26352d' },
   neon:        { name: 'Neon',        icon: '⚡', sw: 'linear-gradient(135deg,#d946ef,#06b6d4)', color: '#07030f' },
   rose:        { name: 'Rosé',        icon: '🌹', sw: 'linear-gradient(135deg,#f43f5e,#ec4899)', color: '#1a0a12' },
   mitternacht: { name: 'Mitternacht', icon: '🌑', sw: 'linear-gradient(135deg,#0a84ff,#5e5ce6)', color: '#000000' },
@@ -908,6 +1020,9 @@ function applyPref(p, save) {
   if (save) { try { localStorage.setItem('lumora-theme', p); } catch (e) {} }
   const id = p === 'auto' ? season() : p;
   root.dataset.theme = id;
+  root.dataset.flat = THEMES[id].flat ? '1' : '0';
+  let glassOff = false; try { glassOff = localStorage.getItem('lumora-glass') === '0'; } catch (e) {}
+  root.dataset.glass = (THEMES[id].flat || glassOff) ? '0' : '1';
   $('themebtn').textContent = THEMES[id].icon;
   document.querySelector('meta[name=theme-color]').content = THEMES[id].color;
   document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.id === p));
@@ -929,6 +1044,10 @@ function buildThemeMenu() {
     addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + t(key) + '</span>');
   }
   $('themes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === pref()));
+  sep(t('plainDesigns'));
+  for (const id of ['papier', 'klassisch', 'buch', 'buero', 'himmel', 'terminal', 'kreide']) {
+    addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + THEMES[id].name + '</span>');
+  }
   sep(t('moreDesigns'));
   for (const [id, key] of [['ozean', 'ocean'], ['sonnenuntergang', 'sunset'], ['wald', 'forest'], ['graphit', 'graphite'], ['perlmutt', 'pearl']]) {
     addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + t(key) + '</span>');
@@ -1303,7 +1422,7 @@ const PREFS = (() => { try { return { ...PREF_DEFAULT, ...JSON.parse(localStorag
 function savePrefs() { try { localStorage.setItem('lumora-prefs', JSON.stringify(PREFS)); localStorage.setItem('lumora-glass', PREFS.glass); } catch (e) {} }
 function applyPrefs() {
   root.dataset.fs = PREFS.fs === 's' || PREFS.fs === 'l' ? PREFS.fs : 'm';
-  root.dataset.glass = PREFS.glass === '0' ? '0' : '1';
+  root.dataset.glass = (PREFS.glass === '0' || (THEMES[root.dataset.theme] && THEMES[root.dataset.theme].flat)) ? '0' : '1';
   root.style.setProperty('--lg-blur', PREFS.strength + 'px');
   root.dataset.refract = (PREFS.glass !== '0' && PREFS.strength >= 34 && /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent) ? '1' : '0');
   root.dataset.fx = PREFS.effects === '0' ? '0' : '1';
