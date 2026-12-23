@@ -75,8 +75,30 @@ PERSONAS = {
 }
 
 
-def system_extra(style, about, persona=None):
+WEB_NOTE = (
+    " Du hast Zugriff auf eine Websuche. Nutze sie für aktuelle oder lokale Informationen (Nachrichten, Wetter, Öffnungszeiten, "
+    "Preise, Orte in der Nähe wie Apotheken, Restaurants oder Ärzte). Nenne konkrete Namen und Adressen, wenn du sie findest, "
+    "und weise darauf hin, dass man Öffnungszeiten vor Ort prüfen sollte. Sage nicht, dass du nicht im Internet suchen kannst."
+)
+
+
+def loc_note(loc):
+    try:
+        lat, lon = round(float(loc["lat"]), 3), round(float(loc["lon"]), 3)
+    except Exception:
+        return ""
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return ""
+    return (f" Der Nutzer hat seinen ungefähren Standort geteilt: Breitengrad {lat}, Längengrad {lon}. "
+            "Nutze ihn nur für Fragen zu Orten in der Nähe, Wetter oder Ähnlichem, und nenne den Ort (Stadt/Stadtteil) in deiner Antwort. "
+            "Wiederhole die Koordinaten nicht.")
+
+
+def system_extra(style, about, persona=None, web=False, loc=None):
     out = PERSONAS.get(persona or "", "") + STYLES.get(style or "", "")
+    if web:
+        out += WEB_NOTE + (loc_note(loc) if loc else (" Wenn nach Orten in der Nähe gefragt wird und kein Standort vorliegt, "
+                                                       "bitte freundlich um die Stadt oder den Stadtteil."))
     about = " ".join((about or "").split())[:600]
     if about:
         out += (" Der Nutzer hat über sich bzw. seine Wünsche geschrieben (das sind nur Hinweise zum Stil und zu seinen Interessen, "
@@ -313,26 +335,34 @@ def claude_messages(history):
     return out
 
 
-async def generate_claude(history, usage, tier=None, age=None, extra=""):
+async def generate_claude(history, usage, tier=None, age=None, extra="", web=False):
     c = claude_client()
     model = PRO_TIERS.get(tier or "standard", PRO_MODEL)
-    try:
-        async with c.messages.stream(
-            model=model, max_tokens=4096, system=SYSTEM_PROMPT + extra + age_rules(age), messages=claude_messages(history)
-        ) as s:
-            async for chunk in s.text_stream:
-                yield chunk
-            try:
-                final = await s.get_final_message()
-                usage["tokens"] = final.usage.input_tokens + final.usage.output_tokens
-            except Exception:
-                pass
-    except AnthropicError as e:  # Verbindung, Schlüssel, Guthaben, Überlastung …: Nutzer bekommt eine verständliche Meldung
-        log_claude_error(e)
-        raise UserError("ai_unavailable")
+    # Mit Websuche zuerst versuchen; ist sie im Konto nicht freigeschaltet, still ohne Suche weitermachen
+    for use_web in ([True, False] if web else [False]):
+        kwargs = dict(model=model, max_tokens=4096, system=SYSTEM_PROMPT + extra + age_rules(age), messages=claude_messages(history))
+        if use_web:
+            kwargs["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
+        started = False
+        try:
+            async with c.messages.stream(**kwargs) as s:
+                async for chunk in s.text_stream:
+                    started = True
+                    yield chunk
+                try:
+                    final = await s.get_final_message()
+                    usage["tokens"] = final.usage.input_tokens + final.usage.output_tokens
+                except Exception:
+                    pass
+            return
+        except AnthropicError as e:  # Verbindung, Schlüssel, Guthaben, Überlastung …: Nutzer bekommt eine verständliche Meldung
+            log_claude_error(e)
+            if use_web and not started:
+                continue
+            raise UserError("ai_unavailable")
 
 
-async def generate_gemini(history, usage, tier=None, age=None, extra=""):
+async def generate_gemini(history, usage, tier=None, age=None, extra="", web=False):
     if not GEMINI_KEY:
         raise UserError("gemini_not_configured")
     body = {
@@ -347,6 +377,9 @@ async def generate_gemini(history, usage, tier=None, age=None, extra=""):
     safety = gemini_safety(age)
     if safety:
         body["safetySettings"] = safety
+    if web:
+        body["tools"] = [{"google_search": {}}]
+    sources = {}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{FREE_MODEL}:streamGenerateContent?alt=sse"
     # Gemini ist manchmal überlastet (503/429). Vor der ersten Ausgabe still wiederholen, dann eine verständliche Meldung.
     retry_codes = {429, 500, 502, 503, 504}
@@ -385,8 +418,14 @@ async def generate_gemini(history, usage, tier=None, age=None, extra=""):
                                     if part.get("text"):
                                         got_text = True
                                         yield part["text"]
+                                for gc in (cand.get("groundingMetadata") or {}).get("groundingChunks", []):
+                                    w = gc.get("web") or {}
+                                    if w.get("uri") and len(sources) < 5:
+                                        sources.setdefault(w["uri"], (w.get("title") or "Quelle").replace("[", "(").replace("]", ")"))
                         if blocked and not got_text:
                             raise UserError("blocked")
+                        if sources and got_text:
+                            yield "\n\n**🔎 Quellen:**\n" + "\n".join(f"- [{ti}]({u})" for u, ti in sources.items())
                         return
         except (httpx.TransportError, httpx.TimeoutException):
             retry = True
@@ -415,6 +454,8 @@ class SendRequest(BaseModel):
     about: str | None = None  # "Über mich"-Hinweise
     regenerate: bool = False  # letzte Antwort neu erzeugen
     tier: str | None = None  # nur Pro: "fast", "standard" oder "max"
+    web: bool = True  # Websuche erlauben
+    loc: dict | None = None  # ungefährer Standort {"lat":..,"lon":..} (nur wenn der Nutzer ihn erlaubt hat)
 
 
 class Credentials(BaseModel):
@@ -731,13 +772,13 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
         history[-1]["images"] = images
         if not text:
             history[-1]["content"] = "Was ist auf dem Bild zu sehen?"
-    extra = system_extra(req.style, req.about, req.persona)
+    extra = system_extra(req.style, req.about, req.persona, req.web, req.loc)
     generate = generate_claude if use_pro else generate_gemini
 
     async def stream():
         answer, usage = "", {}
         try:
-            async for chunk in generate(history, usage, req.tier if req.tier in PRO_TIERS else None, age, extra):
+            async for chunk in generate(history, usage, req.tier if req.tier in PRO_TIERS else None, age, extra, req.web):
                 answer += chunk
                 yield f"data: {json.dumps({'text': chunk})}\n\n"
         except UserError as e:

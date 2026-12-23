@@ -934,6 +934,7 @@ Object.assign(I18N.de, {
   authSubLogin:'Melde dich an, um mit Lumora zu chatten.', authSubReg:'Erstelle dein kostenloses Lumora-Konto.', tn_papier:'Papier', tn_klassisch:'Klassisch', tn_buch:'Buch', tn_buero:'Büro', tn_himmel:'Himmel', tn_kreide:'Kreidetafel', tn_lavendel:'Lavendel', tn_minze:'Minze', tn_mitternacht:'Mitternacht', tn_kupfer:'Kupfer', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Strg + Enter',
   mkIntentWs:'Ich erstelle dein Arbeitsblatt zum Thema „{n}“ … das dauert einen Moment.', mkIntentOpen:'Dafür öffne ich das Erstellen-Fenster. Prüfe das Thema und tippe auf den Knopf.',
   pdfSec:'PDF erstellen', pdfPh:'Was soll im PDF stehen? z. B. „Eine Zusammenfassung über den Zweiten Weltkrieg“ oder „Ein Brief an meinen Vermieter wegen der Heizung“', pdfKind:'Art', dk_doc:'Dokument', dk_summary:'Zusammenfassung', dk_letter:'Brief', dk_study:'Lernzettel', dk_checklist:'Checkliste', dk_story:'Geschichte', pdfLen:'Länge', dl_short:'Kurz', dl_medium:'Mittel', dl_long:'Lang', pdfBtn:'PDF erstellen', e_document_failed:'Das Dokument konnte nicht erstellt werden. Versuche es noch einmal.', mkIntentDoc:'Ich erstelle dein Dokument … das dauert einen Moment.',
+  webSec:'Internet & Standort', web:'Websuche', webHint:'Lumora darf für aktuelle Fragen im Internet suchen (Nachrichten, Wetter, Öffnungszeiten …).', loc:'Standort für „in der Nähe“', locHint:'Bei Fragen wie „nächste Apotheke“ fragt dein Browser, ob du den Standort teilen willst. Er wird nicht gespeichert.',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -961,6 +962,7 @@ Object.assign(I18N.en, {
   authSubLogin:'Sign in to chat with Lumora.', authSubReg:'Create your free Lumora account.', tn_papier:'Paper', tn_klassisch:'Classic', tn_buch:'Book', tn_buero:'Office', tn_himmel:'Sky', tn_kreide:'Chalkboard', tn_lavendel:'Lavender', tn_minze:'Mint', tn_mitternacht:'Midnight', tn_kupfer:'Copper', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Ctrl + Enter',
   mkIntentWs:'I am creating your worksheet about "{n}" … this takes a moment.', mkIntentOpen:'I am opening the Create window for that. Check the topic and tap the button.',
   pdfSec:'Create PDF', pdfPh:'What should the PDF contain? e.g. "A summary about World War II" or "A letter to my landlord about the heating"', pdfKind:'Type', dk_doc:'Document', dk_summary:'Summary', dk_letter:'Letter', dk_study:'Study sheet', dk_checklist:'Checklist', dk_story:'Story', pdfLen:'Length', dl_short:'Short', dl_medium:'Medium', dl_long:'Long', pdfBtn:'Create PDF', e_document_failed:'The document could not be created. Please try again.', mkIntentDoc:'I am creating your document … this takes a moment.',
+  webSec:'Internet & location', web:'Web search', webHint:'Lumora may search the internet for current questions (news, weather, opening hours …).', loc:'Location for "nearby"', locHint:'For questions like "nearest pharmacy" your browser asks whether to share your location. It is not stored.',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1449,6 +1451,19 @@ input.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files ||
 $('col').addEventListener('dragover', e => e.preventDefault());
 $('col').addEventListener('drop', e => { const fs = [...(e.dataTransfer?.files || [])]; if (fs.some(f => f.type.startsWith('image/'))) { e.preventDefault(); addFiles(fs); } });
 
+
+/* ---------- Standort für Fragen "in der Nähe" (nur nach Erlaubnis des Browsers) ---------- */
+const LOCAL_RE = /apothek|in der n[äa]he|n[äa]chste[nrms]?\b|umgebung|nearby|near me|nearest|closest|open now|pharmac|restaurant|tankstelle|\barzt\b|[äa]rztin|krankenhaus|supermarkt|geldautomat|bankomat|bahnhof|haltestelle|wetter|weather|lekarn|v bli[žz]ini|bli[žz]nj|près de|proche|farmacia|cerca de|vicino|apotek|i n[æa]rheden|n[äa]ra|в\s+близ|рядом|поблизости|аптек|近く|附近|附近的|药店|薬局|صيدلية|eczane|yak[ıi]n/i;
+let LOC_CACHE = null;
+function getLocation() {
+  return new Promise(resolve => {
+    if (LOC_CACHE && Date.now() - LOC_CACHE.t < 600000) return resolve(LOC_CACHE.v);
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      pos => { LOC_CACHE = { t: Date.now(), v: { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) } }; resolve(LOC_CACHE.v); },
+      () => resolve(null), { timeout: 9000, maximumAge: 300000 });
+  });
+}
 let LAST_USER_TEXT = '';
 /* ---------- "Mache mir ein Arbeitsblatt / eine Präsentation / ein Bild" direkt im Chat ---------- */
 const MAKE_VERB = /\b(mach\w*|erstell\w*|bau\w*|generier\w*|erzeug\w*|schreib\w*|create|make|build|generate|draw|ustvari\w*|naredi\w*|cr[ée]e\w*|fais|fabrique\w*|haz\w*|crea\w*|genera\w*|opret\w*|lav\w*|maak\w*|skapa\w*|g[öo]r|lag|luo|stw[óo]rz|vytvo[řr]\w*|stvori\w*|k[ée]sz[ií]ts\w*|olu[şs]tur\w*|создай\w*|сделай\w*|створи\w*|зроби\w*)\b|(?:作成|作って|做|制作|生成|만들|إنشاء|اصنع)/i;
@@ -1530,10 +1545,12 @@ async function submit(regen) {
     const bot = add('bot', '');
     bot.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
     let answer = '';
+    const web = PREFS.web !== '0';
+    const loc = (web && PREFS.loc !== '0' && regen !== true && LOCAL_RE.test(text)) ? await getLocation() : null;
     const res = await api('/api/chats/' + currentId + '/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: text, model: MODEL, tier: TIER, images: pics, regenerate: regen === true, style: PREFS.style, about: PREFS.about, persona: PREFS.persona }),
+      body: JSON.stringify({ content: text, model: MODEL, tier: TIER, images: pics, regenerate: regen === true, style: PREFS.style, about: PREFS.about, persona: PREFS.persona, web, loc }),
     });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
@@ -1579,7 +1596,7 @@ $('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
 input.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const ctrlMode = PREFS.send === 'ctrl'; if (ctrlMode ? (e.ctrlKey || e.metaKey) : !e.shiftKey) { e.preventDefault(); submit(); } });
 
 /* ---------- Einstellungen (nur im Browser gespeichert) ---------- */
-const PREF_DEFAULT = { style: '', about: '', persona: '', fs: 'm', glass: '1', strength: 26, effects: '1', accent: '', send: 'enter', compact: '0', pat: 'dots', side: '1' };
+const PREF_DEFAULT = { style: '', about: '', persona: '', fs: 'm', glass: '1', strength: 26, effects: '1', accent: '', send: 'enter', compact: '0', pat: 'dots', side: '1', web: '1', loc: '1' };
 const PREFS = (() => { try { return { ...PREF_DEFAULT, ...JSON.parse(localStorage.getItem('lumora-prefs') || '{}') }; } catch (e) { return { ...PREF_DEFAULT }; } })();
 function savePrefs() { try { localStorage.setItem('lumora-prefs', JSON.stringify(PREFS)); localStorage.setItem('lumora-glass', PREFS.glass); } catch (e) {} }
 function applyPrefs() {
@@ -1616,6 +1633,9 @@ function renderSettings() {
     '<div class="setrow"><div>🎨 ' + t('accent') + '<small>' + t('accentHint') + '</small></div><div class="colrow"><input type="color" id="accentin" value="' + (PREFS.accent || '#8b5cf6') + '"><button class="btn" id="accentreset" type="button" style="padding:6px 10px">' + t('resetSet') + '</button></div></div>' +
     '<div class="setrow"><div>' + t('pattern') + '</div>' + seg('pat', [['dots', t('pat_dots')], ['grid', t('pat_grid')], ['none', t('pat_none')]], PREFS.pat) + '</div>' +
     '<div class="setrow"><div>' + t('compact') + '<small>' + t('compactHint') + '</small></div>' + sw('compact', PREFS.compact === '1') + '</div>' +
+    '<h3>🔎 ' + t('webSec') + '</h3>' +
+    '<div class="setrow"><div>' + t('web') + '<small>' + t('webHint') + '</small></div>' + sw('web', PREFS.web !== '0') + '</div>' +
+    '<div class="setrow"><div>' + t('loc') + '<small>' + t('locHint') + '</small></div>' + sw('loc', PREFS.loc !== '0') + '</div>' +
     '<div class="setrow"><div>💧 ' + t('glassOn') + '<small>' + t('glassHint') + '</small></div>' + sw('glass', PREFS.glass !== '0') + '</div>' +
     '<div class="setrow"><div>' + t('glassStr') + '</div><input type="range" id="glassrange" min="8" max="44" step="2" value="' + PREFS.strength + '"' + (PREFS.glass === '0' ? ' disabled' : '') + '></div>' +
     '<div class="setrow"><div>✨ ' + t('effectsOn') + '<small>' + t('effectsHint') + '</small></div>' + sw('effects', PREFS.effects !== '0') + '</div>' +
