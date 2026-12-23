@@ -29,6 +29,14 @@ def parse(text: str) -> dict:
     return data
 
 
+def parse_any(text: str) -> dict:
+    s = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
+    i, j = s.find("{"), s.rfind("}")
+    if i < 0 or j <= i:
+        raise ValueError("kein JSON")
+    return json.loads(s[i:j + 1])
+
+
 def safe_name(title: str) -> str:
     n = re.sub(r"[^\w\- ]+", "", str(title), flags=re.UNICODE).strip().replace(" ", "-")
     return (n or "Praesentation")[:50]

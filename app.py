@@ -869,6 +869,75 @@ async def make_presentation(req: PresReq, user=Depends(current_user)):
     return Response(blob, media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
                     headers={"Content-Disposition": f'attachment; filename="{name}.pptx"', "X-Filename": f"{name}.pptx"})
 
+
+class WorksheetReq(BaseModel):
+    topic: str
+    grade: str = ""
+    kind: str = "mix"
+    count: int = 10
+
+
+WS_KINDS = {
+    "mix": "eine Mischung aus Fragen mit kurzer Antwort, Lückentexten und Multiple-Choice-Aufgaben",
+    "questions": "nur Fragen mit kurzer Antwort",
+    "fill": "nur Lückentexte (Lücke als ____ schreiben)",
+    "calc": "nur Rechenaufgaben bzw. Aufgaben zum Ausrechnen",
+    "multiple": "nur Multiple-Choice-Aufgaben mit je 4 Antworten",
+}
+
+
+def clean_ws(data, count):
+    def s(v, n):
+        return " ".join(str(v or "").split())[:n]
+    tasks = []
+    for t in (data.get("tasks") or [])[:count]:
+        if not isinstance(t, dict) or not s(t.get("q"), 400):
+            continue
+        opts = [s(o, 120) for o in (t.get("options") or [])][:5] if isinstance(t.get("options"), list) else []
+        tasks.append({"q": s(t.get("q"), 400), "options": opts, "answer": s(t.get("answer"), 300)})
+    if not tasks:
+        raise ValueError("keine Aufgaben")
+    return {"title": s(data.get("title"), 90) or "Arbeitsblatt", "intro": s(data.get("intro"), 300), "tasks": tasks}
+
+
+@app.post("/api/worksheet")
+async def make_worksheet(req: WorksheetReq, user=Depends(current_user)):
+    topic = " ".join(req.topic.split())[:300]
+    if len(topic) < 3:
+        raise HTTPException(400, "msg_empty")
+    n = min(max(req.count, 3), 20)
+    kind = WS_KINDS.get(req.kind, WS_KINDS["mix"])
+    grade = " ".join(req.grade.split())[:60]
+    uid = user["id"]
+    with db() as con:
+        now = time.time()
+        pro = billing.is_pro(billing.get_profile(con, uid, now), now)
+        if not pro and billing.tokens_used(con, uid) >= billing.get_settings(con)["free_daily_tokens"]:
+            raise HTTPException(429, "limit_reached")
+        age = get_age(con, uid)
+    prompt = (
+        f"Erstelle ein Arbeitsblatt zum Thema: {topic}\n"
+        + (f"Zielgruppe / Niveau: {grade}\n" if grade else "")
+        + f"Genau {n} Aufgaben, {kind}. Schreibe in der Sprache des Themas. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Text davor oder danach, in diesem Format:\n"
+        '{"title": "Titel", "intro": "Kurze Anweisung für die Schüler", "tasks": [{"q": "Aufgabentext", "options": ["nur bei Multiple Choice: 4 Antworten, sonst leere Liste"], "answer": "richtige Lösung"}]}\n'
+        "Die Aufgaben sollen fachlich richtig, eindeutig lösbar und altersgerecht sein."
+    )
+    usage, text = {}, ""
+    gen = generate_claude if pro else generate_gemini
+    try:
+        async for chunk in gen([{"role": "user", "content": prompt}], usage, None, age):
+            text += chunk
+    except UserError as e:
+        raise HTTPException(502, e.code)
+    if not pro:
+        with db() as con:
+            billing.add_tokens(con, uid, usage.get("tokens") or (len(prompt) + len(text)) // 3)
+    try:
+        return clean_ws(presentation.parse_any(text), n)
+    except Exception as e:
+        print(f"Arbeitsblatt-Fehler: {e}", file=sys.stderr)
+        raise HTTPException(502, "worksheet_failed")
+
 # ============================================================ Abo
 async def in_db(fn, *args):
     """Führt fn(con, *args) mit einer Datenbankverbindung in einem Thread aus."""
