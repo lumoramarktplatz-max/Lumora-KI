@@ -129,7 +129,7 @@ Funktionen, Modelle und Limits können sich ändern. Wir bemühen uns um eine ho
 Prüfe wichtige Angaben selbst. Lumora gibt keine Rechts-, Medizin- oder Finanzberatung.</p>
 
 <h2>4. Konto und Mindestalter</h2>
-<p>Du musst mindestens 16 Jahre alt sein oder die Erlaubnis deiner Eltern haben. Du bist für dein Passwort verantwortlich und gibst es nicht weiter.
+<p>Du musst mindestens 11 Jahre alt sein. Bist du unter 16, brauchst du die Erlaubnis deiner Eltern. Du bist für dein Passwort verantwortlich und gibst es nicht weiter.
 Du kannst dein Konto jederzeit selbst löschen (Konto → Konto löschen).</p>
 
 <h2>5. Erlaubte Nutzung</h2>
