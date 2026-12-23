@@ -531,6 +531,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   .wsintro { font-style:italic; color:#444; margin-bottom:18px; }
   .wstask { margin:0 0 20px; break-inside:avoid; } .wstask b { display:inline-block; min-width:28px; } .wsq { font-size:16px; }
   .wsopt { margin:6px 0 0 34px; font-size:15px; } .wslines i { display:block; height:26px; border-bottom:1px solid #999; margin:0 0 0 34px; }
+  .dsec { margin:0 0 16px; break-inside:avoid-page; } .dsec h2 { font-size:19px; margin:0 0 6px; } .dsec p { margin:0 0 8px; font-size:15.5px; white-space:pre-line; } .dsec ul { margin:0 0 8px 22px; padding:0; font-size:15.5px; } .dsec li { margin:0 0 4px; }
   .wsans { margin:0 0 10px; font-size:15px; } .wsans b { color:#0a6b3a; }
   @page { size:A4; margin:16mm; }
   @media print {
@@ -844,7 +845,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   <div class="ccbtns"><button id="ccno" class="ghost" type="button"></button><button id="ccyes" class="primary" type="button"></button></div>
 </div></div>
 <div id="voice" data-s="idle"><button id="vclose" type="button" aria-label="Schließen">✕</button><button id="vorb" type="button" aria-label="Antippen"></button><div id="vstatus"></div><div id="vtext"></div><div id="vhint"></div></div>
-<div id="wsview"><div id="wsbar"><button id="wsprint" type="button"></button><label><input type="checkbox" id="wssol" checked><span id="wssoltxt"></span></label><button class="sec" id="wsclose" type="button"></button></div><div id="wspaper"></div><div class="wspaper2" id="wspaper2"></div></div>
+<div id="wsview"><div id="wsbar"><button id="wsprint" type="button"></button><label id="wssolbox"><input type="checkbox" id="wssol" checked><span id="wssoltxt"></span></label><button class="sec" id="wsclose" type="button"></button></div><div id="wspaper"></div><div class="wspaper2" id="wspaper2"></div></div>
 <div id="agegate" class="agegate"><form class="ccbox" id="ageform">
   <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
   <h2 id="agetitle"></h2><p id="agetext"></p>
@@ -881,6 +882,7 @@ Object.assign(I18N.de, {
   wsName:'Name', wsDate:'Datum', wsScore:'Punkte', wsSolutions:'Lösungen', wsPrint:'Drucken / Als PDF speichern', wsWithSol:'Lösungen mit drucken', wsClose:'Schließen', wsFromChat:'Arbeitsblatt als PDF', e_worksheet_failed:'Das Arbeitsblatt konnte nicht erstellt werden. Versuche es noch einmal.',
   authSubLogin:'Melde dich an, um mit Lumora zu chatten.', authSubReg:'Erstelle dein kostenloses Lumora-Konto.', tn_papier:'Papier', tn_klassisch:'Klassisch', tn_buch:'Buch', tn_buero:'Büro', tn_himmel:'Himmel', tn_kreide:'Kreidetafel', tn_lavendel:'Lavendel', tn_minze:'Minze', tn_mitternacht:'Mitternacht', tn_kupfer:'Kupfer', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Strg + Enter',
   mkIntentWs:'Ich erstelle dein Arbeitsblatt zum Thema „{n}“ … das dauert einen Moment.', mkIntentOpen:'Dafür öffne ich das Erstellen-Fenster. Prüfe das Thema und tippe auf den Knopf.',
+  pdfSec:'PDF erstellen', pdfPh:'Was soll im PDF stehen? z. B. „Eine Zusammenfassung über den Zweiten Weltkrieg“ oder „Ein Brief an meinen Vermieter wegen der Heizung“', pdfKind:'Art', dk_doc:'Dokument', dk_summary:'Zusammenfassung', dk_letter:'Brief', dk_study:'Lernzettel', dk_checklist:'Checkliste', dk_story:'Geschichte', pdfLen:'Länge', dl_short:'Kurz', dl_medium:'Mittel', dl_long:'Lang', pdfBtn:'PDF erstellen', e_document_failed:'Das Dokument konnte nicht erstellt werden. Versuche es noch einmal.', mkIntentDoc:'Ich erstelle dein Dokument … das dauert einen Moment.',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -907,6 +909,7 @@ Object.assign(I18N.en, {
   wsName:'Name', wsDate:'Date', wsScore:'Score', wsSolutions:'Solutions', wsPrint:'Print / Save as PDF', wsWithSol:'Print solutions too', wsClose:'Close', wsFromChat:'Worksheet as PDF', e_worksheet_failed:'The worksheet could not be created. Please try again.',
   authSubLogin:'Sign in to chat with Lumora.', authSubReg:'Create your free Lumora account.', tn_papier:'Paper', tn_klassisch:'Classic', tn_buch:'Book', tn_buero:'Office', tn_himmel:'Sky', tn_kreide:'Chalkboard', tn_lavendel:'Lavender', tn_minze:'Mint', tn_mitternacht:'Midnight', tn_kupfer:'Copper', tn_neon:'Neon', tn_rose:'Rosé', tn_terminal:'Terminal', th_aurora:'Aurora', sendEnter:'Enter', sendCtrl:'Ctrl + Enter',
   mkIntentWs:'I am creating your worksheet about "{n}" … this takes a moment.', mkIntentOpen:'I am opening the Create window for that. Check the topic and tap the button.',
+  pdfSec:'Create PDF', pdfPh:'What should the PDF contain? e.g. "A summary about World War II" or "A letter to my landlord about the heating"', pdfKind:'Type', dk_doc:'Document', dk_summary:'Summary', dk_letter:'Letter', dk_study:'Study sheet', dk_checklist:'Checklist', dk_story:'Story', pdfLen:'Length', dl_short:'Short', dl_medium:'Medium', dl_long:'Long', pdfBtn:'Create PDF', e_document_failed:'The document could not be created. Please try again.', mkIntentDoc:'I am creating your document … this takes a moment.',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1333,6 +1336,7 @@ function addActions(msgEl, text) {
     wb.onclick = () => { openCreate(); const m = LAST_USER_TEXT.match(/(?:über|zum thema|zum|zu|für|about|on)\s+(.{3,})$/i); $('mkwsp').value = (m ? m[1] : LAST_USER_TEXT).replace(/[.?!]+$/, '').slice(0, 300); $('mkwsp').scrollIntoView(); };
     bar.appendChild(wb);
   }
+  if (text.length > 150) { const pb = document.createElement('button'); pb.type = 'button'; pb.textContent = '📄 PDF'; pb.title = t('pdfBtn'); pb.onclick = () => showDocument(domToDoc(msgEl, text)); bar.appendChild(pb); }
   const fv = document.createElement('button'); fv.type = 'button'; fv.textContent = '⭐ ' + t('favAdd');
   fv.onclick = () => { const f = getFavs(); f.unshift({ text, t: Date.now() }); setFavs(f.slice(0, 100)); fv.textContent = '⭐ ' + t('favSaved'); };
   bar.appendChild(fv);
@@ -1399,6 +1403,7 @@ let LAST_USER_TEXT = '';
 const MAKE_VERB = /\b(mach\w*|erstell\w*|bau\w*|generier\w*|erzeug\w*|schreib\w*|create|make|build|generate|draw|ustvari\w*|naredi\w*|cr[ée]e\w*|fais|fabrique\w*|haz\w*|crea\w*|genera\w*|opret\w*|lav\w*|maak\w*|skapa\w*|g[öo]r|lag|luo|stw[óo]rz|vytvo[řr]\w*|stvori\w*|k[ée]sz[ií]ts\w*|olu[şs]tur\w*|создай\w*|сделай\w*|створи\w*|зроби\w*)\b|(?:作成|作って|做|制作|生成|만들|إنشاء|اصنع)/i;
 const MAKE_KINDS = [
   ['ws', /arbeitsblatt|[üu]e?bungsblatt|worksheet|delovni list|fiche d.exercices|ficha de ejercicios|scheda di lavoro|arbejdsark|werkblad|arbetsblad|arbeidsark|tehtävämoniste|karta pracy|pracovní list|radni listić|feladatlap|çalışma kâğıdı|рабочий лист|робочий аркуш|ワークシート|练习单|ورقة عمل/i],
+  ['doc', /\bpdf\b|\bdokument\b|\bdocument\b|lernzettel|zusammenfassung|checkliste|\bbrief\b|dokumentu|documento|dokumentti/i],
   ['pres', /pr[äa]sentation|powerpoint|\bfolien\b|presentation|slides|predstavitev|pr[ée]sentation|presentaci[óo]n|presentazione|apresenta[çc][ãa]o|præsentation|presentatie|esitys|prezentac|prezentaci|bemutat|sunum|презентаци|プレゼン|演示文稿|عرض تقديمي/i],
   ['img', /\b(bild|foto|zeichnung|image|picture|drawing|painting|slika|imagen|immagine|imagem|billede|afbeelding|bilde|kuva|obraz|obrázek|kép|resim|изображени\w*|картинк\w*|зображення|малюнок)\b|画像|イラスト|图片|圖片|صورة/i],
 ];
@@ -1420,6 +1425,19 @@ async function handleMake(kind, text) {
   add('user', text);
   const bot = add('bot', '');
   const topic = makeTopic(text);
+  if (kind === 'doc' && topic.length >= 3) {
+    bot.textContent = '⏳ ' + t('mkIntentDoc', { n: topic });
+    try {
+      const r = await fetch('/api/document', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: text.slice(0, 500), kind: /zusammenfassung|summary/i.test(text) ? 'summary' : /lernzettel/i.test(text) ? 'study' : /checkliste|checklist/i.test(text) ? 'checklist' : /\bbrief\b|e-?mail/i.test(text) ? 'letter' : /geschichte|story/i.test(text) ? 'story' : 'doc', length: 'medium' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { bot.textContent = '⚠️ ' + errText(j.detail); return; }
+      bot.textContent = '📄 ' + j.title;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.style.cssText = 'display:block;margin-top:10px;padding:8px 16px';
+      b.textContent = '🖨 ' + t('wsPrint'); b.onclick = () => showDocument(j); bot.appendChild(b);
+      showDocument(j);
+    } catch (e) { bot.textContent = '⚠️ ' + t('connErr'); }
+    return;
+  }
   if (kind === 'ws' && topic.length >= 3) {
     bot.textContent = '⏳ ' + t('mkIntentWs', { n: topic });
     try {
@@ -1435,7 +1453,7 @@ async function handleMake(kind, text) {
   }
   bot.textContent = '🎨 ' + t('mkIntentOpen');
   openCreate();
-  const field = { ws: 'mkwsp', pres: 'mkpresp', img: 'mkimgp' }[kind];
+  const field = { ws: 'mkwsp', pres: 'mkpresp', img: 'mkimgp', doc: 'mkdocp' }[kind];
   const el = $(field); if (el) { el.value = topic || text.slice(0, 300); el.scrollIntoView(); }
 }
 async function submit(regen) {
@@ -1721,6 +1739,11 @@ function renderCreate() {
     '<div class="setrow"><div>' + t('mkSlides') + '</div><div class="seg" data-n="1"></div></div>' +
     '<div class="setrow"><div>' + t('mkTheme') + '</div><select id="mkth" style="background:var(--inp);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit">' + opt('aurora', 'th_aurora') + opt('ozean', 'th_ozean') + opt('sonne', 'th_sonne') + opt('graphit', 'th_graphit') + '</select></div>' +
     '<button class="primary" type="submit" style="margin-top:6px">' + t('mkPresBtn') + '</button></form><div id="mkpresres" class="mkres"></div>' +
+    '<h3 class="sech">📄 ' + t('pdfSec') + '</h3>' +
+    '<form id="mkdoc"><textarea id="mkdocp" maxlength="500" placeholder="' + t('pdfPh').replace(/"/g, '&quot;') + '" required style="min-height:70px"></textarea>' +
+    '<div class="setrow"><div>' + t('pdfKind') + '</div><select id="mkdock">' + [['doc', 'dk_doc'], ['summary', 'dk_summary'], ['letter', 'dk_letter'], ['study', 'dk_study'], ['checklist', 'dk_checklist'], ['story', 'dk_story']].map(([v, k]) => '<option value="' + v + '">' + t(k) + '</option>').join('') + '</select></div>' +
+    '<div class="setrow"><div>' + t('pdfLen') + '</div><select id="mkdocl">' + [['short', 'dl_short'], ['medium', 'dl_medium'], ['long', 'dl_long']].map(([v, k]) => '<option value="' + v + '"' + (v === 'medium' ? ' selected' : '') + '>' + t(k) + '</option>').join('') + '</select></div>' +
+    '<button class="primary" type="submit" style="margin-top:6px">' + t('pdfBtn') + '</button></form><div id="mkdocres" class="mkres"></div>' +
     '<h3 class="sech">📝 ' + t('ws') + '</h3>' +
     '<form id="mkws"><textarea id="mkwsp" maxlength="300" placeholder="' + t('wsPh').replace(/"/g, '&quot;') + '" required style="min-height:62px"></textarea>' +
     '<div class="setrow"><div>' + t('wsGrade') + '</div><select id="mkwsg">' + [['', 'wg_any'], ['Grundschule (Klasse 1-4)', 'wg_1'], ['Klasse 5-6', 'wg_2'], ['Klasse 7-9', 'wg_3'], ['Klasse 10-13', 'wg_4'], ['Erwachsene', 'wg_5']].map(([v, k]) => '<option value="' + v + '">' + t(k) + '</option>').join('') + '</select></div>' +
@@ -1740,6 +1763,7 @@ $('mbody').addEventListener('submit', async e => {
   if ($('modal').dataset.view !== 'create') return;
   e.preventDefault();
   if (e.target.id === 'mkws') { return makeWorksheet(e.target); }
+  if (e.target.id === 'mkdoc') { return makeDocument(e.target); }
   const isImg = e.target.id === 'mkimg'; if (!isImg && e.target.id !== 'mkpres') return;
   const out = $(isImg ? 'mkimgres' : 'mkpresres'), btn = e.target.querySelector('button[type=submit]');
   out.innerHTML = '<div class="mkwork">⏳ ' + t('mkWorking') + '</div>'; btn.disabled = true;
@@ -1762,6 +1786,67 @@ $('mbody').addEventListener('submit', async e => {
   btn.disabled = false;
 });
 
+async function makeDocument(form) {
+  const out = $('mkdocres'), btn = form.querySelector('button[type=submit]');
+  out.innerHTML = '<div class="mkwork">⏳ ' + t('mkWorking') + '</div>'; btn.disabled = true;
+  try {
+    const r = await fetch('/api/document', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: $('mkdocp').value, kind: $('mkdock').value, length: $('mkdocl').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) out.innerHTML = '<div class="mkwork">⚠️ ' + errText(j.detail) + '</div>';
+    else { out.innerHTML = ''; closeModal(); showDocument(j); }
+  } catch (e) { out.innerHTML = '<div class="mkwork">⚠️ ' + t('connErr') + '</div>'; }
+  btn.disabled = false;
+}
+function showDocument(doc) {
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
+  const p1 = $('wspaper'); p1.innerHTML = ''; $('wspaper2').innerHTML = '';
+  p1.appendChild(el('h1', '', doc.title));
+  (doc.sections || []).forEach(s => {
+    const d = el('div', 'dsec');
+    if (s.h) d.appendChild(el('h2', '', s.h));
+    (s.p || '').split(/\n{1,}/).filter(x => x.trim()).forEach(x => d.appendChild(el('p', '', x.trim())));
+    if (s.items && s.items.length) { const ul = el('ul'); s.items.forEach(i => ul.appendChild(el('li', '', i))); d.appendChild(ul); }
+    p1.appendChild(d);
+  });
+  root.dataset.nosol = '1'; $('wspaper2').style.display = 'none'; $('wssolbox').style.display = 'none';
+  $('wsprint').textContent = '🖨 ' + t('wsPrint'); $('wsclose').textContent = '✕ ' + t('wsClose');
+  $('wsview').classList.add('open'); $('wsview').scrollTop = 0;
+}
+// Antwort aus dem Chat als PDF: zuerst aus der gezeichneten Antwort (Überschriften, Listen), sonst aus dem Text
+function domToDoc(msgEl, text) {
+  const sections = []; let cur = null, title = '';
+  const open = hd => { cur = { h: hd, p: '', items: [] }; sections.push(cur); };
+  const clean = s => s.replace(/\s+/g, ' ').trim();
+  for (const n of msgEl.children) {
+    if (n.classList.contains('acts') || n.classList.contains('pics')) continue;
+    const tag = n.tagName;
+    if (/^H[1-6]$/.test(tag)) { const x = clean(n.textContent); if (!title) title = x; else open(x); continue; }
+    if (!cur) open('');
+    if (tag === 'UL' || tag === 'OL') { n.querySelectorAll(':scope > li').forEach(li => { const x = clean(li.textContent); if (x) cur.items.push(x); }); continue; }
+    if (tag === 'PRE') { cur.p += (cur.p ? '\n' : '') + n.textContent.trim().slice(0, 1500); continue; }
+    const x = clean(n.textContent); if (x) cur.p += (cur.p ? '\n' : '') + x;
+  }
+  const doc = { title: title || 'Lumora', sections: sections.filter(s => s.h || s.p.trim() || s.items.length) };
+  return doc.sections.length > 1 || doc.sections.some(s => s.items.length) || title ? doc : answerToDoc(text);
+}
+// Antwort aus dem Chat als PDF
+function answerToDoc(text) {
+  const lines = text.replace(/\r/g, '').split('\n'); const sections = []; let cur = null; let title = '';
+  const strip = s => s.replace(/\*\*|__|`/g, '').trim();
+  const open = h => { cur = { h, p: '', items: [] }; sections.push(cur); };
+  for (const raw of lines) {
+    const l = raw.trim(); if (!l) { if (cur && cur.p && !cur.p.endsWith('\n')) cur.p += '\n'; continue; }
+    const hm = l.match(/^#{1,4}\s+(.*)$/);
+    if (hm) { if (!title) title = strip(hm[1]); else open(strip(hm[1])); continue; }
+    if (!cur) open('');
+    const bm = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (bm) cur.items.push(strip(bm[1])); else cur.p += (cur.p && !cur.p.endsWith('\n') ? ' ' : '') + strip(l);
+  }
+  if (!title) title = 'Lumora';
+  return { title, sections: sections.filter(s => s.h || s.p.trim() || s.items.length) };
+}
+
 async function makeWorksheet(form) {
   const out = $('mkwsres'), btn = form.querySelector('button[type=submit]');
   out.innerHTML = '<div class="mkwork">⏳ ' + t('mkWorking') + '</div>'; btn.disabled = true;
@@ -1777,6 +1862,7 @@ async function makeWorksheet(form) {
 function showWorksheet(ws) {
   const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
   const p1 = $('wspaper'), p2 = $('wspaper2'); p1.innerHTML = ''; p2.innerHTML = '';
+  $('wssolbox').style.display = ''; root.dataset.nosol = $('wssol').checked ? '0' : '1'; p2.style.display = $('wssol').checked ? '' : 'none';
   p1.appendChild(el('h1', '', ws.title));
   const meta = el('div', 'wsmeta'); meta.append(el('span', '', t('wsName') + ':'), el('span', '', t('wsDate') + ':'), el('span', '', t('wsScore') + ':')); p1.appendChild(meta);
   if (ws.intro) p1.appendChild(el('div', 'wsintro', ws.intro));

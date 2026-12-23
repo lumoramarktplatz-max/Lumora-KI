@@ -943,6 +943,77 @@ async def make_worksheet(req: WorksheetReq, user=Depends(current_user)):
         print(f"Arbeitsblatt-Fehler: {e}", file=sys.stderr)
         raise HTTPException(502, "worksheet_failed")
 
+
+class DocumentReq(BaseModel):
+    topic: str
+    kind: str = "doc"
+    length: str = "medium"
+
+
+DOC_KINDS = {
+    "doc": "ein gut gegliedertes Dokument (Überschriften, kurze Absätze, wo sinnvoll Stichpunkte)",
+    "summary": "eine übersichtliche Zusammenfassung mit den wichtigsten Punkten",
+    "letter": "einen Brief bzw. eine E-Mail (Anrede, Text, Grußformel) – ohne erfundene Namen oder Adressen, nutze Platzhalter wie [Name]",
+    "study": "einen Lernzettel: Kernbegriffe, Erklärungen, Merksätze und Beispiele",
+    "checklist": "eine Checkliste mit klaren, abhakbaren Punkten, gruppiert nach Abschnitten",
+    "story": "eine kurze, kreative Geschichte mit Titel und Absätzen",
+}
+DOC_LEN = {"short": 2, "medium": 4, "long": 7}
+
+
+def clean_doc(data, nmax):
+    def s(v, n):
+        return " ".join(str(v or "").split())[:n]
+    blocks = []
+    for b in (data.get("sections") or [])[:nmax + 2]:
+        if not isinstance(b, dict):
+            continue
+        items = [s(i, 300) for i in (b.get("items") or []) if s(i, 300)][:14] if isinstance(b.get("items"), list) else []
+        blk = {"h": s(b.get("heading"), 100), "p": str(b.get("text") or "").strip()[:1800], "items": items}
+        if blk["h"] or blk["p"] or blk["items"]:
+            blocks.append(blk)
+    if not blocks:
+        raise ValueError("kein Inhalt")
+    return {"title": s(data.get("title"), 100) or "Dokument", "sections": blocks}
+
+
+@app.post("/api/document")
+async def make_document(req: DocumentReq, user=Depends(current_user)):
+    topic = " ".join(req.topic.split())[:500]
+    if len(topic) < 3:
+        raise HTTPException(400, "msg_empty")
+    kind = DOC_KINDS.get(req.kind, DOC_KINDS["doc"])
+    n = DOC_LEN.get(req.length, 4)
+    uid = user["id"]
+    with db() as con:
+        now = time.time()
+        pro = billing.is_pro(billing.get_profile(con, uid, now), now)
+        if not pro and billing.tokens_used(con, uid) >= billing.get_settings(con)["free_daily_tokens"]:
+            raise HTTPException(429, "limit_reached")
+        age = get_age(con, uid)
+    prompt = (
+        f"Schreibe {kind} zu folgendem Auftrag: {topic}\n"
+        f"Etwa {n} Abschnitte. Schreibe in der Sprache des Auftrags. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Text davor oder danach, in diesem Format:\n"
+        '{"title": "Titel", "sections": [{"heading": "Überschrift (darf leer sein)", "text": "Fließtext des Abschnitts (darf leer sein)", "items": ["Stichpunkt oder Listenpunkt (Liste darf leer sein)"]}]}\n'
+        "Der Inhalt soll sachlich richtig, klar und gut lesbar sein. Verwende keine Markdown-Zeichen wie ** oder #."
+    )
+    usage, text = {}, ""
+    gen = generate_claude if pro else generate_gemini
+    try:
+        async for chunk in gen([{"role": "user", "content": prompt}], usage, None, age):
+            text += chunk
+    except UserError as e:
+        raise HTTPException(502, e.code)
+    if not pro:
+        with db() as con:
+            billing.add_tokens(con, uid, usage.get("tokens") or (len(prompt) + len(text)) // 3)
+    try:
+        return clean_doc(presentation.parse_any(text), n)
+    except Exception as e:
+        print(f"Dokument-Fehler: {e}", file=sys.stderr)
+        raise HTTPException(502, "document_failed")
+
+
 # ============================================================ Abo
 async def in_db(fn, *args):
     """Führt fn(con, *args) mit einer Datenbankverbindung in einem Thread aus."""
