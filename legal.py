@@ -6,8 +6,14 @@ import os
 TODO = '<span class="todo">[bitte eintragen]</span>'
 
 
+DEFAULTS = {
+    "LEGAL_NAME": "Matic Lojak",
+    "LEGAL_ADDRESS": "St. Jakobs-Strasse 151\n4052 Basel\nSchweiz",
+}
+
+
 def _v(name: str) -> str:
-    val = (os.getenv(name) or "").strip()
+    val = (os.getenv(name) or DEFAULTS.get(name, "")).strip()
     if not val:
         return TODO
     return html.escape(val).replace("\n", "<br>")
@@ -69,9 +75,10 @@ def datenschutz() -> str:
 </ul>
 
 <h2>3. Zwecke und Rechtsgrundlagen</h2>
-<p>Wir verarbeiten die Daten, um Lumora bereitzustellen, dein Konto zu führen und Zahlungen abzuwickeln (Art. 6 Abs. 1 lit. b DSGVO),
-sowie für Sicherheit und Missbrauchsschutz, zum Beispiel Sperre nach mehreren falschen Anmeldungen (Art. 6 Abs. 1 lit. f DSGVO).
-Die notwendigen Cookies setzen wir auf Grundlage von § 25 Abs. 2 TDDDG, weil der Dienst sonst nicht funktioniert.</p>
+<p>Wir verarbeiten die Daten, um Lumora bereitzustellen, dein Konto zu führen und Zahlungen abzuwickeln (Vertragserfüllung),
+sowie für Sicherheit und Missbrauchsschutz, zum Beispiel Sperre nach mehreren falschen Anmeldungen (berechtigtes Interesse).
+Es gilt das Schweizer Datenschutzgesetz (DSG). Für Nutzerinnen und Nutzer in der EU gilt zusätzlich, soweit anwendbar, die DSGVO (Art. 6 Abs. 1 lit. b und f).
+Die notwendigen Cookies setzen wir, weil der Dienst sonst nicht funktioniert.</p>
 
 <h2>4. Empfänger und Dienstleister</h2>
 <ul>
@@ -82,7 +89,7 @@ Die notwendigen Cookies setzen wir auf Grundlage von § 25 Abs. 2 TDDDG, weil de
 <li><b>Stripe</b> (Zahlungsabwicklung für Pro).</li>
 <li><b>UptimeRobot</b> ruft die Seite regelmäßig ab, um sie wach zu halten. Dabei werden keine Nutzerdaten übermittelt.</li>
 </ul>
-<p>Einige dieser Anbieter sitzen in den USA. Die Übermittlung stützt sich auf die Standardvertragsklauseln der EU oder auf den Angemessenheitsbeschluss (EU-US Data Privacy Framework), soweit der Anbieter dort zertifiziert ist.</p>
+<p>Einige dieser Anbieter sitzen in den USA oder anderen Ländern außerhalb der Schweiz und der EU. Die Übermittlung stützt sich auf Standardvertragsklauseln oder auf das Data Privacy Framework (Schweiz–USA bzw. EU–USA), soweit der Anbieter dort zertifiziert ist.</p>
 <p><b>Bitte gib in den Chat keine sensiblen Daten ein</b> (zum Beispiel Gesundheitsdaten, Passwörter oder Ausweisnummern).</p>
 
 <h2>5. Cookies und Speicher im Browser</h2>
@@ -98,7 +105,7 @@ Die notwendigen Cookies setzen wir auf Grundlage von § 25 Abs. 2 TDDDG, weil de
 
 <h2>7. Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch.
-Schreibe dazu an {_v("LEGAL_EMAIL")}. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+Schreibe dazu an {_v("LEGAL_EMAIL")}. Du kannst dich außerdem bei der Aufsichtsbehörde beschweren, in der Schweiz beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB).</p>
 
 <h2>8. Änderungen</h2>
 <p>Wir passen diese Erklärung an, wenn sich Lumora ändert. Es gilt die jeweils hier veröffentlichte Fassung.</p>
