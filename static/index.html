@@ -9,6 +9,7 @@
 function lumoraSeason(){var m=new Date().getMonth();return m>=2&&m<=4?'fruehling':m>=5&&m<=7?'sommer':m>=8&&m<=10?'herbst':'winter'}
 try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.dataset.theme=p==='auto'?lumoraSeason():p}catch(e){document.documentElement.dataset.theme=lumoraSeason()}
 </script>
+<script>try{document.documentElement.dataset.glass=localStorage.getItem('lumora-glass')==='0'?'0':'1'}catch(e){document.documentElement.dataset.glass='1'}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3Cpath d='M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z' fill='white'/%3E%3C/svg%3E">
 <style>
   /* ===================== THEMES ===================== */
@@ -280,6 +281,96 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   #toast { position:fixed; left:50%; bottom:90px; transform:translate(-50%,20px); z-index:200; background:var(--sidem); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:12px 18px; box-shadow:0 14px 40px var(--shadow); opacity:0; pointer-events:none; transition:.3s; max-width:90vw; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
   @media (max-width:760px) { .plans { grid-template-columns:1fr; } #status { padding:0 18px; } #planbtn { padding:5px 10px; } }
+
+  /* ===================== POLITUR (immer) ===================== */
+  body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; font-feature-settings:"cv11","ss01"; }
+  .logo b { letter-spacing:-.03em; }
+  .hint h1 { font-weight:800; letter-spacing:-.035em; }
+  .msg { line-height:1.62; }
+  .primary, .btn, .chip, .ghost, .plan, #send, #attach { -webkit-user-select:none; user-select:none; }
+  .primary:active, .btn:active, .chip:active, .ghost:active, #send:active { transform:scale(.96); }
+  #chat::-webkit-scrollbar-thumb:hover { background:var(--muted); }
+  button:focus-visible, a:focus-visible, select:focus-visible { outline:2px solid var(--a); outline-offset:2px; }
+
+  /* ===================== LIQUID GLASS ===================== */
+  html[data-glass="1"] {
+    --lg-tint:rgba(255,255,255,.07); --lg-tint2:rgba(255,255,255,.13); --lg-edge:rgba(255,255,255,.42);
+    --lg-border:rgba(255,255,255,.17); --lg-sheen:rgba(255,255,255,.20); --lg-blur:26px;
+  }
+  html[data-glass="1"][data-theme="fruehling"], html[data-glass="1"][data-theme="sommer"] {
+    --lg-tint:rgba(255,255,255,.34); --lg-tint2:rgba(255,255,255,.58); --lg-edge:rgba(255,255,255,.98);
+    --lg-border:rgba(255,255,255,.72); --lg-sheen:rgba(255,255,255,.75);
+  }
+  /* lebendigerer Hintergrund, damit das Glas etwas zum Brechen hat */
+  html[data-glass="1"] .aurora i { opacity:calc(var(--bo) * 1.05); filter:blur(70px) saturate(1.15); animation-duration:16s; }
+  html[data-glass="1"] .aurora::before { content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 18% 28%, var(--b1) 0, transparent 22%), radial-gradient(circle at 82% 72%, var(--b2) 0, transparent 24%), radial-gradient(circle at 70% 18%, var(--b3) 0, transparent 16%);
+    opacity:calc(var(--bo) * .6); filter:blur(24px); animation:float 28s ease-in-out infinite reverse; }
+
+  /* gemeinsames Glas-Rezept */
+  html[data-glass="1"] header, html[data-glass="1"] #side, html[data-glass="1"] .box, html[data-glass="1"] .bot .msg,
+  html[data-glass="1"] .chip, html[data-glass="1"] .card:not(.promo):not(.warn), html[data-glass="1"] #auth,
+  html[data-glass="1"] .ghost, html[data-glass="1"] .plan:not(.pro), html[data-glass="1"] #status .mswitch,
+  html[data-glass="1"] #status #tier, html[data-glass="1"] .btn, html[data-glass="1"] .lbrow, html[data-glass="1"] #thumbs .th,
+  html[data-glass="1"] .row.user .av, html[data-glass="1"] .sheet .x {
+    background:linear-gradient(135deg, var(--lg-sheen) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 62%, rgba(255,255,255,.07) 100%), var(--lg-tint);
+    border:1px solid var(--lg-border);
+    -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(150%); backdrop-filter:blur(var(--lg-blur)) saturate(150%);
+    box-shadow:inset 0 1px 0 var(--lg-edge), inset 0 -1px 0 rgba(255,255,255,.07), inset 1px 0 0 rgba(255,255,255,.10), 0 14px 34px var(--shadow2);
+  }
+  /* Menüs und Fenster: etwas dichter, damit Text gut lesbar bleibt */
+  html[data-glass="1"] #langs, html[data-glass="1"] #themes, html[data-glass="1"] .sheet, html[data-glass="1"] #toast {
+    background:linear-gradient(135deg, var(--lg-sheen) 0%, rgba(255,255,255,0) 45%), var(--lg-tint2);
+    border:1px solid var(--lg-border);
+    -webkit-backdrop-filter:blur(42px) saturate(160%); backdrop-filter:blur(42px) saturate(160%);
+    box-shadow:inset 0 1px 0 var(--lg-edge), inset 0 -1px 0 rgba(255,255,255,.06), 0 30px 80px var(--shadow);
+  }
+  html[data-glass="1"] .sheet { background-color:var(--sidem-glass, rgba(14,16,36,.46)); }
+  html[data-glass="1"][data-theme="fruehling"] .sheet, html[data-glass="1"][data-theme="sommer"] .sheet { --sidem-glass:rgba(255,255,255,.55); }
+  html[data-glass="1"] .modal { background:rgba(10,12,30,.38); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+
+  /* schwebende Kopfzeile und Seitenleiste */
+  html[data-glass="1"] header { margin:calc(8px + env(safe-area-inset-top)) 10px 0; padding:9px 14px; border-radius:24px; }
+  html[data-glass="1"] #side { margin:10px 0 10px 10px; border-radius:26px; }
+  html[data-glass="1"] html[dir="rtl"] #side, html[dir="rtl"][data-glass="1"] #side { margin:10px 10px 10px 0; }
+  html[data-glass="1"] .ci { border-radius:16px; }
+  html[data-glass="1"] .ci.on { background:linear-gradient(135deg,var(--lg-sheen),transparent 60%), var(--lg-tint2); border-color:var(--lg-border); box-shadow:inset 0 1px 0 var(--lg-edge), 0 6px 18px var(--shadow2); }
+  html[data-glass="1"] .ci:hover { background:var(--lg-tint); }
+
+  /* Nachrichten */
+  html[data-glass="1"] .msg { border-radius:22px; }
+  html[data-glass="1"] .bot .msg { -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); border-bottom-left-radius:8px; }
+  html[data-glass="1"] .user .msg { border:1px solid rgba(255,255,255,.28); border-bottom-right-radius:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -10px 18px rgba(0,0,0,.12), 0 10px 28px var(--pshadow); }
+  html[data-glass="1"] .row.bot .av, html[data-glass="1"] #uname::before { box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -4px 8px rgba(0,0,0,.15), 0 0 20px var(--glow); }
+
+  /* Eingabe */
+  html[data-glass="1"] .box { border-radius:30px; padding:8px 8px 8px 18px; }
+  html[data-glass="1"] .box:focus-within { border-color:rgba(255,255,255,.55); box-shadow:inset 0 1px 0 var(--lg-edge), 0 0 0 3px var(--ring), 0 14px 44px var(--shadow2); }
+  html[data-glass="1"] #attach { background:var(--lg-tint); box-shadow:inset 0 1px 0 var(--lg-edge); }
+  html[data-glass="1"] #send, html[data-glass="1"] .primary, html[data-glass="1"] .plan.pro, html[data-glass="1"] #status .mswitch button.on {
+    border:1px solid rgba(255,255,255,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -6px 12px rgba(0,0,0,.14), 0 10px 26px var(--pshadow);
+  }
+  html[data-glass="1"] .primary { border-radius:16px; }
+  html[data-glass="1"] .chip { border-radius:999px; padding:11px 18px; }
+  html[data-glass="1"] .chip:hover, html[data-glass="1"] .btn:hover, html[data-glass="1"] .ghost:hover { background:linear-gradient(135deg,var(--lg-sheen),transparent 60%), var(--lg-tint2); border-color:var(--lg-edge); }
+  html[data-glass="1"] #auth { border-radius:32px; }
+  html[data-glass="1"] #auth input, html[data-glass="1"] .sheet input { background:rgba(255,255,255,.08); border:1px solid var(--lg-border); box-shadow:inset 0 2px 6px rgba(0,0,0,.14); }
+  html[data-glass="1"][data-theme="fruehling"] #auth input, html[data-glass="1"][data-theme="sommer"] #auth input,
+  html[data-glass="1"][data-theme="fruehling"] .sheet input, html[data-glass="1"][data-theme="sommer"] .sheet input { background:rgba(255,255,255,.7); box-shadow:inset 0 2px 5px rgba(0,0,0,.06); }
+  html[data-glass="1"] .hint .orb { box-shadow:inset 0 2px 0 rgba(255,255,255,.55), inset 0 -10px 20px rgba(0,0,0,.14), 0 0 60px var(--glow); }
+
+  @media (max-width:760px) {
+    html[data-glass="1"] header { margin:calc(6px + env(safe-area-inset-top)) 8px 0; border-radius:20px; }
+    html[data-glass="1"] #side { margin:0; border-radius:0 26px 26px 0; background:linear-gradient(135deg,var(--lg-sheen),transparent 50%), var(--lg-tint2); -webkit-backdrop-filter:blur(40px) saturate(160%); backdrop-filter:blur(40px) saturate(160%); }
+  }
+  @media (max-width:480px) { header { gap:4px !important; padding-inline:8px !important; } .logo b { display:none; } #who { gap:6px; } .ghost, .plan { padding:5px 7px; font-size:12px; white-space:nowrap; } #uname { display:none; } }
+  /* wenn Transparenz reduziert werden soll (Barrierefreiheit): wieder deckend */
+  @media (prefers-reduced-transparency: reduce) {
+    html[data-glass="1"] header, html[data-glass="1"] #side, html[data-glass="1"] .box, html[data-glass="1"] .bot .msg, html[data-glass="1"] .sheet,
+    html[data-glass="1"] #langs, html[data-glass="1"] #themes { background:var(--sidem); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  }
 </style>
 </head>
 <body>
@@ -489,6 +580,17 @@ function buildThemeMenu() {
     addOpt(id, '<span class="sw" style="background:' + THEMES[id].sw + '"></span>' + THEMES[id].icon + ' <span>' + t(key) + '</span>');
   }
   $('themes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === pref()));
+  sep(t('style'));
+  const g = document.createElement('button');
+  g.type = 'button'; g.id = 'glassopt'; g.innerHTML = '<span class="sw" style="background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)"></span>💧 <span>Liquid Glass</span>';
+  g.classList.toggle('on', root.dataset.glass !== '0');
+  g.onclick = () => {
+    const on = root.dataset.glass === '0';
+    root.dataset.glass = on ? '1' : '0';
+    try { localStorage.setItem('lumora-glass', on ? '1' : '0'); } catch (e) {}
+    g.classList.toggle('on', on);
+  };
+  $('themes').appendChild(g);
 }
 buildThemeMenu();
 $('themebtn').onclick = e => { e.stopPropagation(); $('langs').classList.remove('open'); $('themes').classList.toggle('open'); };
