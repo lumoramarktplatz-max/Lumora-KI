@@ -1118,6 +1118,44 @@ def admin_ban(uid: int, req: BanReq, admin=Depends(require_admin)):
     return {"ok": True}
 
 
+def wipe_user(con, uid: int):
+    """Löscht ein Konto samt Chats, Nachrichten, Support und Abo-Daten; gibt die Stripe-Abo-ID zurück."""
+    sub = billing.get_profile(con, uid)["stripe_sub"]
+    con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
+    for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
+                  "reward_custom", "pro_stats", "bans"):
+        con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
+    con.execute("DELETE FROM users WHERE id = ?", (uid,))
+    return sub
+
+
+class DeleteAccount(BaseModel):
+    password: str
+
+
+@app.post("/api/account/delete")
+async def delete_own_account(req: DeleteAccount, response: Response, user=Depends(current_user)):
+    """Nutzer löscht sein eigenes Konto (Passwort zur Bestätigung)."""
+    uid = user["id"]
+
+    def wipe(con):
+        row = con.execute("SELECT salt, pw_hash FROM users WHERE id = ?", (uid,)).fetchone()
+        if not row or not hmac.compare_digest(hash_pw(req.password[:200], row["salt"]), row["pw_hash"]):
+            raise HTTPException(400, "old_wrong")
+        if billing.is_admin(billing.get_profile(con, uid)):
+            raise HTTPException(400, "Das Admin-Konto kann nicht gelöscht werden.")
+        return wipe_user(con, uid)
+
+    sub = await in_db(wipe)
+    if sub and billing.payments_mode() == "stripe":
+        try:
+            await billing.stripe_cancel_now(sub)
+        except Exception:
+            pass
+    response.delete_cookie(COOKIE)
+    return {"ok": True}
+
+
 @app.delete("/api/admin/users/{uid}")
 async def admin_delete_user(uid: int, admin=Depends(require_admin)):
     """Löscht ein Konto samt Chats, Nachrichten, Support und Abo-Daten (Abo wird bei Stripe beendet)."""
@@ -1126,13 +1164,7 @@ async def admin_delete_user(uid: int, admin=Depends(require_admin)):
             raise HTTPException(404, "Nutzer nicht gefunden")
         if uid == admin["id"] or billing.is_admin(billing.get_profile(con, uid)):
             raise HTTPException(400, "Admins können nicht gelöscht werden.")
-        sub = billing.get_profile(con, uid)["stripe_sub"]
-        con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
-        for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
-                      "reward_custom", "pro_stats", "bans"):
-            con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
-        con.execute("DELETE FROM users WHERE id = ?", (uid,))
-        return sub
+        return wipe_user(con, uid)
 
     sub = await in_db(wipe)
     if sub and billing.payments_mode() == "stripe":
@@ -1152,6 +1184,11 @@ async def health():
 @app.get("/impressum")
 async def impressum_page():
     return HTMLResponse(legal.impressum())
+
+
+@app.get("/agb")
+async def agb_page():
+    return HTMLResponse(legal.agb())
 
 
 @app.get("/datenschutz")

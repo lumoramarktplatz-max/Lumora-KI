@@ -38,7 +38,7 @@ def _page(title: str, body: str) -> str:
   .todo {{ background:#f59e0b; color:#1a1200; border-radius:6px; padding:0 6px; font-weight:700; }}
   small {{ color:#9a9cc4; }}
 </style></head><body><main>
-<div class="top"><a href="/">← Zurück zu Lumora</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></div>
+<div class="top"><a href="/">← Zurück zu Lumora</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/agb">Nutzungsbedingungen</a></div>
 <div class="card">{body}</div></main></body></html>"""
 
 
@@ -102,7 +102,7 @@ Die notwendigen Cookies setzen wir, weil der Dienst sonst nicht funktioniert.</p
 <p>Es gibt keine Werbe- oder Tracking-Cookies. Bei der Bezahlung setzt Stripe auf seiner eigenen Seite eigene Cookies.</p>
 
 <h2>6. Speicherdauer</h2>
-<p>Konto- und Chatdaten bleiben, bis das Konto gelöscht wird. Abrechnungsdaten bewahren wir, soweit Aufbewahrungspflichten das verlangen.</p>
+<p>Konto- und Chatdaten bleiben, bis das Konto gelöscht wird. Du kannst dein Konto jederzeit selbst löschen (Konto → Konto löschen), dann werden Chats und Kontodaten entfernt. Abrechnungsdaten bewahren wir, soweit Aufbewahrungspflichten das verlangen.</p>
 
 <h2>7. Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch.
@@ -110,4 +110,48 @@ Schreibe dazu an {_v("LEGAL_EMAIL")}. Du kannst dich außerdem bei der Aufsichts
 
 <h2>8. Änderungen</h2>
 <p>Wir passen diese Erklärung an, wenn sich Lumora ändert. Es gilt die jeweils hier veröffentlichte Fassung.</p>
+""")
+
+
+def agb() -> str:
+    return _page("Nutzungsbedingungen", f"""
+<h1>Nutzungsbedingungen</h1>
+<small>Stand: Dezember 2026</small>
+<h2>1. Anbieter</h2>
+<p>{_v("LEGAL_NAME")}, {_v("LEGAL_ADDRESS")}<br>E-Mail: {_v("LEGAL_EMAIL")}</p>
+
+<h2>2. Leistung</h2>
+<p>Lumora ist ein Chat mit künstlicher Intelligenz. Es gibt einen kostenlosen Plan mit einem Tageslimit und ein kostenpflichtiges Abo „Pro“ mit stärkerer KI und ohne dieses Limit.
+Funktionen, Modelle und Limits können sich ändern. Wir bemühen uns um eine hohe Verfügbarkeit, können sie aber nicht garantieren.</p>
+
+<h2>3. Hinweis zur KI</h2>
+<p>Du chattest mit einer KI, nicht mit einem Menschen (ausgenommen die Support-Nachrichten, die ein Mensch beantwortet). Die Antworten können falsch, unvollständig oder veraltet sein.
+Prüfe wichtige Angaben selbst. Lumora gibt keine Rechts-, Medizin- oder Finanzberatung.</p>
+
+<h2>4. Konto und Mindestalter</h2>
+<p>Du musst mindestens 16 Jahre alt sein oder die Erlaubnis deiner Eltern haben. Du bist für dein Passwort verantwortlich und gibst es nicht weiter.
+Du kannst dein Konto jederzeit selbst löschen (Konto → Konto löschen).</p>
+
+<h2>5. Erlaubte Nutzung</h2>
+<p>Nicht erlaubt sind insbesondere: rechtswidrige Inhalte, Belästigung, Betrug, das Umgehen von Limits, automatisierte Massenabfragen und Angriffe auf den Dienst.
+Bei Verstößen können wir ein Konto sperren oder löschen.</p>
+
+<h2>6. Pro-Abo, Preis und Zahlung</h2>
+<ul>
+<li>Der Preis wird dir vor dem Kauf angezeigt. Pro läuft monatlich und verlängert sich automatisch, bis du kündigst.</li>
+<li>Die Zahlung läuft über Stripe. Wir erhalten keine Kartendaten.</li>
+<li>Du kannst jederzeit im Konto kündigen. Pro bleibt dann bis zum Ende der bezahlten Zeit aktiv. Bereits bezahlte Zeiträume werden grundsätzlich nicht anteilig erstattet.</li>
+<li>Aktionen, zum Beispiel gratis Probetage, gelten nur zu den angezeigten Bedingungen.</li>
+<li>Ein gesetzliches Widerrufsrecht, soweit es für dich besteht, bleibt unberührt. Schreibe dazu an {_v("LEGAL_EMAIL")}.</li>
+</ul>
+
+<h2>7. Haftung</h2>
+<p>Wir haften nur für Vorsatz und grobe Fahrlässigkeit, soweit das Gesetz es zulässt. Für Inhalte der KI-Antworten und für Folgen, die du daraus ziehst, übernehmen wir keine Haftung.
+Zwingende gesetzliche Rechte, besonders von Verbraucherinnen und Verbrauchern, bleiben unberührt.</p>
+
+<h2>8. Änderungen</h2>
+<p>Wir können diese Bedingungen ändern. Wesentliche Änderungen kündigen wir in Lumora an. Wenn du danach weiter nutzt, gelten die neuen Bedingungen.</p>
+
+<h2>9. Anwendbares Recht</h2>
+<p>Es gilt Schweizer Recht. Gerichtsstand ist Basel, soweit das Gesetz nichts anderes zwingend vorsieht (zum Beispiel für Verbraucher mit Wohnsitz in der EU).</p>
 """)
