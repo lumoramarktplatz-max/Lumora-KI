@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumora">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="manifest" href="/static/manifest.json">
 <meta name="theme-color" content="#0a0a1a">
 <title>Lumora-KI</title>
 <script>
@@ -773,6 +780,50 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   html[data-theme="terminal"] .primary, html[data-theme="terminal"] #send, html[data-theme="terminal"] .chip, html[data-theme="terminal"] .btn { border-radius:4px; }
   html[data-theme="kreide"] .msg { border:1px dashed var(--line); }
 </style>
+<style id="mobile-css">
+  html { overscroll-behavior:none; -webkit-text-size-adjust:100%; }
+  #sidelb, #sidelogout { display:none; }
+  @media (max-width:760px) {
+    html, body { overflow-x:hidden; max-width:100%; width:100%; }
+    button, a, select, label { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    input, textarea, select { font-size:16px !important; }
+    #sidelb, #sidelogout { display:block; }
+    #lbbtn, #logout { display:none !important; }
+    header { gap:6px !important; padding-inline:10px !important; }
+    #menu, header .ghost, #planbtn { min-height:40px; min-width:40px; }
+    #who { gap:4px; margin-inline-start:auto; }
+    #form { padding:6px 10px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+    #form .box { flex-wrap:wrap; gap:4px 6px; padding:8px 10px; border-radius:22px; align-items:center; }
+    #form .box > button:not(#send) { order:0; flex:0 0 auto; width:42px; height:42px; display:grid; place-items:center; padding:0; }
+    #form .box > #input { order:1; flex:1 1 calc(100% - 58px); min-width:0; max-height:140px; }
+    #form .box > #send { order:2; flex:0 0 46px; width:46px; height:46px; }
+    #status { font-size:11.5px; padding:0 14px; }
+    .acts { display:flex; flex-wrap:wrap; gap:6px; }
+    .acts button { white-space:nowrap; padding:7px 11px; font-size:13px; min-height:36px; }
+    #chat { padding:14px 10px 8px; gap:16px; }
+    .msg { font-size:16px; }
+    .hint h1 { font-size:26px; }
+    .chips { gap:8px; } .chips button { width:100%; text-align:start; padding:12px 14px; }
+    .modal { padding:0; align-items:flex-end; }
+    .sheet { width:100%; max-height:94dvh; border-radius:24px 24px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+    .sheet .x { top:12px; width:40px; height:40px; }
+    .setrow { flex-wrap:wrap; gap:8px; }
+    .seg button { min-height:40px; }
+    #side { width:86vw; max-width:340px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+    #sidefoot { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+    #sidefoot .btn { min-height:44px; white-space:normal; }
+    #themes, #langs { max-height:70dvh; overflow-y:auto; background:var(--sidem) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; z-index:200; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+    .seg { display:flex; flex-wrap:wrap; max-width:100%; } .seg button { flex:1 1 auto; }
+    #themewrap #themes, #langwrap #langs { position:fixed; inset-inline:10px; top:calc(70px + env(safe-area-inset-top)); width:auto; }
+    #wsview { padding:64px 0 24px; } #wspaper, .wspaper2 { padding:26px 20px; min-height:0; width:100%; box-shadow:none; }
+    #wsbar button { padding:10px 14px; }
+    #voice .vtext { font-size:18px; }
+    /* leichteres Glas: iPhone-Safari ruckelt bei sehr starker Unschärfe */
+    html[data-glass="1"] header, html[data-glass="1"] #form .box, html[data-glass="1"] .msg, html[data-glass="1"] #side, html[data-glass="1"] .sheet {
+      -webkit-backdrop-filter:blur(16px) saturate(150%) !important; backdrop-filter:blur(16px) saturate(150%) !important; }
+  }
+  @media (max-width:380px) { .logo { display:none; } #planbtn { max-width:96px; overflow:hidden; text-overflow:ellipsis; } }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgwarp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -814,7 +865,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
     <button class="primary" id="newchat" type="button"><span style="font-size:18px;line-height:1">+</span> <span id="newchatT">Neuer Chat</span></button>
     <input id="search" type="search" placeholder="Chats durchsuchen…" autocomplete="off">
     <div id="list"></div>
-    <div id="sidefoot"><button class="btn" id="favsbtn" type="button"></button><button class="btn" id="printbtn" type="button"></button><button class="btn" id="exportbtn" type="button"></button><button class="btn" id="delallbtn" type="button"></button></div>
+    <div id="sidefoot"><button class="btn" id="sidelb" type="button"></button><button class="btn" id="favsbtn" type="button"></button><button class="btn" id="sidelogout" type="button"></button><button class="btn" id="printbtn" type="button"></button><button class="btn" id="exportbtn" type="button"></button><button class="btn" id="delallbtn" type="button"></button></div>
   </div>
   <div id="col">
     <div id="chat"></div>
@@ -1054,7 +1105,7 @@ function startFx() {
   const c = THEMES[root.dataset.theme]?.fx;
   parts = [];
   if (!c || reduce || root.dataset.fx === '0') return;
-  parts = Array.from({ length: c.n }, () => spawn(c, true));
+  parts = Array.from({ length: Math.round(c.n * (innerWidth < 760 ? .5 : 1)) }, () => spawn(c, true));
   raf = requestAnimationFrame(frame);
 }
 const pref = () => { try { return localStorage.getItem('lumora-theme') || 'auto'; } catch (e) { return 'auto'; } };
@@ -1882,6 +1933,8 @@ const p2vis = () => { $('wspaper2').style.display = $('wssol').checked ? '' : 'n
 $('wssol').onchange = wsSolToggle;
 $('wsprint').onclick = () => { root.dataset.print = 'ws'; window.print(); };
 addEventListener('afterprint', () => { delete root.dataset.print; });
+$('sidelb').onclick = () => { $('side').classList.remove('open'); $('lbbtn').click(); };
+$('sidelogout').onclick = () => $('logout').click();
 $('wsclose').onclick = () => { $('wsview').classList.remove('open'); delete root.dataset.print; };
 
 /* ---------- Chat exportieren (als Textdatei) ---------- */
@@ -1905,7 +1958,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o' && $('main').style.display === 'flex') { e.preventDefault(); $('newchat').click(); }
   if (e.key === 'Escape') { closeModal(); $('tplmenu').classList.remove('open'); }
 });
-function applyLabels() { $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('favsbtn').textContent = '⭐ ' + t('favs'); $('printbtn').textContent = '🖨 ' + t('print'); $('sidetoggle').title = t('sideToggle'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('mk').title = t('mk'); $('tobottom').title = t('toBottom'); }
+function applyLabels() { $('sidelb').textContent = '🏆 ' + t('lbTitle'); $('sidelogout').textContent = '⎋ ' + t('logout'); $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('favsbtn').textContent = '⭐ ' + t('favs'); $('printbtn').textContent = '🖨 ' + t('print'); $('sidetoggle').title = t('sideToggle'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('mk').title = t('mk'); $('tobottom').title = t('toBottom'); }
 applyLabels();
 
 /* ---------- Plan, Konto, Abo, Admin ---------- */
