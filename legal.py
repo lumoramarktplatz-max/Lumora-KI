@@ -68,6 +68,7 @@ def datenschutz() -> str:
 <h2>2. Welche Daten wir verarbeiten</h2>
 <ul>
 <li><b>Konto:</b> Benutzername und Passwort. Das Passwort wird nur als Hash (scrypt) gespeichert, nie im Klartext.</li>
+<li><b>Sprache:</b> Wenn du das Mikrofon oder das Gespräch benutzt, wandelt dein Browser deine Stimme in Text um und liest Antworten laut vor. Je nach Browser (zum Beispiel Chrome) läuft die Spracherkennung über Server des Browser-Herstellers. Lumora selbst nimmt keine Tonaufnahmen auf und speichert keine. Gespeichert wird nur der erkannte Text, wie bei jeder Nachricht.</li>
 <li><b>Alter:</b> Dein Geburtsjahr. Wir brauchen es, damit Lumora Kinder und Jugendliche altersgerecht behandelt und bestimmte Themen nicht beantwortet. Das Geburtsjahr ist für andere Nutzer nicht sichtbar.</li>
 <li><b>Chats:</b> Deine Nachrichten und die Antworten der KI, damit du deine Gespräche später wieder öffnen kannst. Bilder, die du anhängst, werden nur zur Beantwortung an die KI gesendet und nicht dauerhaft gespeichert.</li>
 <li><b>Nutzung:</b> Wie viele Tokens du heute verbraucht hast (für das Gratis-Limit).</li>

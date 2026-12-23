@@ -491,6 +491,30 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   html[data-fs="s"] .msg, html[data-fs="s"] #input { font-size:14.5px; } html[data-fs="l"] .msg, html[data-fs="l"] #input { font-size:18px; }
   @media (max-width:760px) { .ci .act { opacity:.6; } #tobottom { bottom:150px; } }
 
+
+  /* ===================== SPRACHMODUS ===================== */
+  #talk { width:38px; height:38px; flex-shrink:0; border:0; border-radius:50%; background:none; color:var(--muted); cursor:pointer; display:grid; place-items:center; transition:.2s; font-size:17px; }
+  #talk:hover { color:var(--text); background:var(--glass); }
+  #voice { position:fixed; inset:0; z-index:950; display:none; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:24px; text-align:center;
+    background:radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--a) 28%, transparent), transparent 60%), color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter:blur(34px) saturate(150%); backdrop-filter:blur(34px) saturate(150%); }
+  #voice.open { display:flex; animation:pop .25s both; }
+  #vorb { width:170px; height:170px; border-radius:50%; border:0; cursor:pointer; position:relative; background:var(--grad); box-shadow:inset 0 2px 0 rgba(255,255,255,.55), 0 0 60px var(--glow), 0 30px 70px var(--shadow); transition:transform .3s; }
+  #vorb::before, #vorb::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid var(--a); opacity:0; }
+  #voice[data-s="listening"] #vorb { animation:vbreath 1.6s ease-in-out infinite; }
+  #voice[data-s="listening"] #vorb::before { animation:vring 1.6s ease-out infinite; }
+  #voice[data-s="thinking"] #vorb { animation:vspin 1.2s linear infinite; filter:saturate(.7); }
+  #voice[data-s="speaking"] #vorb { animation:vtalk .5s ease-in-out infinite alternate; }
+  #voice[data-s="speaking"] #vorb::before { animation:vring 1.1s ease-out infinite; } #voice[data-s="speaking"] #vorb::after { animation:vring 1.1s .5s ease-out infinite; }
+  @keyframes vbreath { 50% { transform:scale(1.07); } }
+  @keyframes vring { 0% { opacity:.7; transform:scale(1); } 100% { opacity:0; transform:scale(1.5); } }
+  @keyframes vspin { 50% { transform:scale(.93); } 100% { transform:scale(1) rotate(8deg); } }
+  @keyframes vtalk { from { transform:scale(.96); } to { transform:scale(1.1); } }
+  #vstatus { font-size:22px; font-weight:700; letter-spacing:.01em; }
+  #vtext { max-width:min(640px,90vw); min-height:3.2em; color:var(--muted); font-size:16px; line-height:1.5; }
+  #vclose { position:absolute; top:18px; inset-inline-end:18px; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--glass2); color:var(--text); font-size:18px; cursor:pointer; }
+  #vhint { color:var(--muted); font-size:13px; }
+
   /* ===================== LIQUID GLASS 2 ===================== */
   html[data-glass="1"] { --lg-blur:26px; --lg-spot:0; }
   /* Lichtreflex, der dem Mauszeiger folgt (nur große Flächen) */
@@ -566,6 +590,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
       <div class="box">
         <button id="attach" type="button" aria-label="Bild einfügen" title="Bild einfügen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
         <button id="tpl" type="button" aria-label="Vorlagen" title="Vorlagen">💡</button>
+        <button id="talk" type="button" aria-label="Gespräch" title="Gespräch">🎧</button>
         <button id="mic" type="button" aria-label="Sprechen" title="Sprechen">🎤</button>
         <input id="file" type="file" accept="image/*" multiple hidden>
         <textarea id="input" rows="1" placeholder="Frag Lumora irgendetwas…" autofocus></textarea>
@@ -582,6 +607,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 <div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a> · <a href="/agb" target="_blank" rel="noopener">AGB</a></div>
   <div class="ccbtns"><button id="ccno" class="ghost" type="button"></button><button id="ccyes" class="primary" type="button"></button></div>
 </div></div>
+<div id="voice" data-s="idle"><button id="vclose" type="button" aria-label="Schließen">✕</button><button id="vorb" type="button" aria-label="Antippen"></button><div id="vstatus"></div><div id="vtext"></div><div id="vhint"></div></div>
 <div id="agegate" class="agegate"><form class="ccbox" id="ageform">
   <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
   <h2 id="agetitle"></h2><p id="agetext"></p>
@@ -604,6 +630,7 @@ Object.assign(I18N.de, {
   glassStr:'Glas-Stärke', effectsOn:'Animationen & Effekte', effectsHint:'Schneeflocken, Blätter und Bewegungen.', setOther:'Sonstiges', shortcutsTitle:'Tastenkürzel',
   shortcutsText:'<span class="kbd">Strg</span> + <span class="kbd">K</span> Suche · <span class="kbd">Strg</span> + <span class="kbd">Umschalt</span> + <span class="kbd">O</span> Neuer Chat · <span class="kbd">Esc</span> Fenster schließen',
   saved:'Gespeichert ✓', resetSet:'Zurücksetzen', tplTitle:'Vorlagen', micNo:'Dein Browser kann nicht zuhören. Probiere Chrome, Edge oder Safari.', micOn:'Ich höre zu…', toBottom:'Nach unten',
+  talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
 Object.assign(I18N.en, {
@@ -616,6 +643,7 @@ Object.assign(I18N.en, {
   glassStr:'Glass strength', effectsOn:'Animations & effects', effectsHint:'Snowflakes, leaves and motion.', setOther:'Other', shortcutsTitle:'Keyboard shortcuts',
   shortcutsText:'<span class="kbd">Ctrl</span> + <span class="kbd">K</span> Search · <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">O</span> New chat · <span class="kbd">Esc</span> Close window',
   saved:'Saved ✓', resetSet:'Reset', tplTitle:'Templates', micNo:'Your browser cannot listen. Try Chrome, Edge or Safari.', micOn:'Listening…', toBottom:'Scroll down',
+  talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
 const chat = document.getElementById('chat');
@@ -1211,6 +1239,79 @@ $('mic').onclick = () => {
   $('mic').classList.add('on'); toast(t('micOn')); rec.start();
 };
 
+/* ---------- Gesprächsmodus: sprechen und Antwort vorgelesen bekommen ---------- */
+let TALK = false, talkRec = null, talkMisses = 0;
+const synth = window.speechSynthesis;
+const vstate = (s, text) => { $('voice').dataset.s = s; $('vstatus').textContent = { listening: t('talkListening'), thinking: t('talkThinking'), speaking: t('talkSpeaking'), idle: t('talkIdle') }[s] || ''; if (text !== undefined) $('vtext').textContent = text; };
+const speechLang = () => (window.LOCALES && LOCALES[LANG]) || ({ de: 'de-DE', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-PT', nl: 'nl-NL', da: 'da-DK', sl: 'sl-SI', sv: 'sv-SE', nb: 'nb-NO', fi: 'fi-FI', pl: 'pl-PL', cs: 'cs-CZ', hr: 'hr-HR', hu: 'hu-HU', tr: 'tr-TR', ru: 'ru-RU', uk: 'uk-UA', ar: 'ar-SA', ja: 'ja-JP', zh: 'zh-CN' }[LANG]) || 'en-GB';
+function cleanForSpeech() {
+  const last = [...chat.querySelectorAll('.row.bot .msg')].pop(); if (!last) return '';
+  const c = last.cloneNode(true); c.querySelectorAll('.acts, .code, .dots').forEach(n => n.remove());
+  return c.innerText.replace(/[*_`#>~|]+/g, ' ').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+}
+function speak(text) {
+  return new Promise(resolve => {
+    if (!text || !synth) return resolve();
+    synth.cancel();
+    const lang = speechLang(), base = lang.split('-')[0];
+    const voices = synth.getVoices();
+    const voice = voices.find(v => v.lang === lang) || voices.find(v => v.lang.replace('_', '-').startsWith(base));
+    const parts = (text.match(/[^.!?。！？\n]+[.!?。！？]*/g) || [text]).reduce((a, s) => { const l = a[a.length - 1]; if (l && (l + s).length < 220) a[a.length - 1] = l + s; else a.push(s); return a; }, []);
+    let i = 0;
+    const next = () => {
+      if (!TALK || i >= parts.length) return resolve();
+      const u = new SpeechSynthesisUtterance(parts[i++].trim()); u.lang = lang; if (voice) u.voice = voice; u.rate = 1.02;
+      u.onend = next; u.onerror = () => resolve();
+      synth.speak(u);
+    };
+    next();
+  });
+}
+function talkListen() {
+  if (!TALK) return;
+  vstate('listening', '');
+  talkRec = new SR(); talkRec.lang = speechLang(); talkRec.interimResults = true; talkRec.continuous = false;
+  let finalText = '', failed = '';
+  talkRec.onresult = ev => { finalText = [...ev.results].map(r => r[0].transcript).join(''); $('vtext').textContent = finalText; };
+  talkRec.onerror = ev => { failed = ev.error; };
+  talkRec.onend = async () => {
+    talkRec = null;
+    if (!TALK) return;
+    if (failed === 'not-allowed' || failed === 'service-not-allowed') { vstate('idle', t('talkNoMic')); return; }
+    if (!finalText.trim()) {
+      if (++talkMisses >= 3) { vstate('idle', ''); return; }
+      setTimeout(talkListen, 300); return;
+    }
+    talkMisses = 0;
+    vstate('thinking', finalText);
+    input.value = finalText; grow();
+    await submit();
+    if (!TALK) return;
+    const answer = cleanForSpeech();
+    const last = [...chat.querySelectorAll('.row.bot .msg')].pop();
+    if (!answer || (last && last.textContent.trim().startsWith('⚠️'))) { vstate('idle', answer || t('talkErr')); return; }
+    vstate('speaking', answer.length > 220 ? answer.slice(0, 220) + '…' : answer);
+    await speak(answer);
+    if (TALK) talkListen();
+  };
+  try { talkRec.start(); } catch (e) { vstate('idle', t('talkErr')); }
+}
+function openTalk() {
+  if (!SR || !synth) { toast(t('talkNoVoice')); return; }
+  TALK = true; talkMisses = 0; $('voice').classList.add('open'); $('vhint').textContent = t('talkHint');
+  synth.getVoices(); talkListen();
+}
+function closeTalk() { TALK = false; try { talkRec && talkRec.abort(); } catch (e) {} talkRec = null; synth && synth.cancel(); $('voice').classList.remove('open'); }
+$('talk').onclick = openTalk;
+$('vclose').onclick = closeTalk;
+$('vorb').onclick = () => {
+  const s = $('voice').dataset.s;
+  if (s === 'speaking') { synth.cancel(); }        // beendet das Vorlesen, die Schleife hört danach wieder zu
+  else if (s === 'idle') { talkMisses = 0; talkListen(); }
+  else if (s === 'listening' && talkRec) { try { talkRec.stop(); } catch (e) {} }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && TALK) closeTalk(); });
+
 /* ---------- Chat exportieren (als Textdatei) ---------- */
 $('exportbtn').onclick = async () => {
   if (currentId === null) return;
@@ -1232,7 +1333,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o' && $('main').style.display === 'flex') { e.preventDefault(); $('newchat').click(); }
   if (e.key === 'Escape') { closeModal(); $('tplmenu').classList.remove('open'); }
 });
-function applyLabels() { $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('tobottom').title = t('toBottom'); }
+function applyLabels() { $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('tobottom').title = t('toBottom'); }
 applyLabels();
 
 /* ---------- Plan, Konto, Abo, Admin ---------- */
