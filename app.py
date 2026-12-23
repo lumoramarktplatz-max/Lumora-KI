@@ -23,6 +23,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 import billing  # noqa: E402
+import presentation  # noqa: E402
 import legal  # noqa: E402  (nach load_dotenv, weil dort Umgebungsvariablen gelesen werden)
 from database import PG, UNIQUE_ERRORS, close_pool, db, init_db  # noqa: E402
 
@@ -723,6 +724,127 @@ def send_message(chat_id: int, req: SendRequest, user=Depends(current_user)):
     return StreamingResponse(stream(), media_type="text/event-stream")
 
 
+
+# ============================================================ Bilder und Präsentationen
+IMAGE_MODEL = os.getenv("LUMORA_IMAGE_MODEL", "gemini-2.5-flash-image")
+IMAGE_LIMIT_FREE = int(os.getenv("LUMORA_IMAGE_LIMIT_FREE", "3"))
+IMAGE_LIMIT_PRO = int(os.getenv("LUMORA_IMAGE_LIMIT_PRO", "20"))
+
+
+class ImageReq(BaseModel):
+    prompt: str
+
+
+class PresReq(BaseModel):
+    topic: str
+    slides: int = 8
+    theme: str = "aurora"
+
+
+def image_count(con, uid):
+    r = con.execute("SELECT n FROM image_usage WHERE user_id = ? AND day = ?", (uid, billing.today())).fetchone()
+    return r["n"] if r else 0
+
+
+@app.post("/api/image")
+async def make_image(req: ImageReq, user=Depends(current_user)):
+    prompt = " ".join(req.prompt.split())[:800]
+    if len(prompt) < 3:
+        raise HTTPException(400, "msg_empty")
+    if not GEMINI_KEY:
+        raise HTTPException(503, "gemini_not_configured")
+    uid = user["id"]
+    with db() as con:
+        now = time.time()
+        profile = billing.get_profile(con, uid, now)
+        admin = billing.is_admin(profile)
+        limit = IMAGE_LIMIT_PRO if billing.is_pro(profile, now) else IMAGE_LIMIT_FREE
+        if not admin and image_count(con, uid) >= limit:
+            raise HTTPException(429, "image_limit")
+        age = get_age(con, uid)
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]}}
+    safety = gemini_safety(age)
+    if safety:
+        body["safetySettings"] = safety
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{IMAGE_MODEL}:generateContent"
+    data = None
+    for attempt in range(3):
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(120.0), transport=GEMINI_TRANSPORT) as http:
+                r = await http.post(url, json=body, headers={"x-goog-api-key": GEMINI_KEY})
+        except (httpx.TransportError, httpx.TimeoutException):
+            await asyncio.sleep(1.5)
+            continue
+        if r.status_code in (429, 500, 502, 503, 504):
+            await asyncio.sleep(1.5 * (attempt + 1))
+            continue
+        if r.status_code != 200:
+            print(f"Bild-Fehler {r.status_code}: {r.text[:300]}", file=sys.stderr)
+            raise HTTPException(502, "image_failed")
+        data = r.json()
+        break
+    if data is None:
+        raise HTTPException(502, "gemini_busy")
+    for cand in data.get("candidates", []):
+        for part in (cand.get("content") or {}).get("parts", []):
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                mime = inline.get("mimeType") or inline.get("mime_type") or "image/png"
+                if mime not in ("image/png", "image/jpeg", "image/webp"):
+                    continue
+                with db() as con:
+                    con.execute(
+                        "INSERT INTO image_usage (user_id, day, n) VALUES (?, ?, 1) "
+                        "ON CONFLICT (user_id, day) DO UPDATE SET n = image_usage.n + 1",
+                        (uid, billing.today()),
+                    )
+                return {"image": f"data:{mime};base64,{inline['data']}"}
+    blocked = (data.get("promptFeedback") or {}).get("blockReason") or any(
+        c.get("finishReason") in ("SAFETY", "PROHIBITED_CONTENT", "IMAGE_SAFETY", "BLOCKLIST") for c in data.get("candidates", []))
+    raise HTTPException(422 if blocked else 502, "blocked" if blocked else "image_failed")
+
+
+@app.post("/api/presentation")
+async def make_presentation(req: PresReq, user=Depends(current_user)):
+    topic = " ".join(req.topic.split())[:300]
+    if len(topic) < 3:
+        raise HTTPException(400, "msg_empty")
+    n = min(max(req.slides, 3), 15)
+    uid = user["id"]
+    with db() as con:
+        now = time.time()
+        profile = billing.get_profile(con, uid, now)
+        pro = billing.is_pro(profile, now)
+        if not pro:
+            if billing.tokens_used(con, uid) >= billing.get_settings(con)["free_daily_tokens"]:
+                raise HTTPException(429, "limit_reached")
+        age = get_age(con, uid)
+    prompt = (
+        f"Erstelle eine Präsentation zum Thema: {topic}\n"
+        f"Genau {n} Folien. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Text davor oder danach, in der Sprache des Themas, in diesem Format:\n"
+        '{"title": "Titel der Präsentation", "subtitle": "kurze Unterzeile", "slides": [{"title": "Folientitel", "bullets": ["Stichpunkt", "Stichpunkt"], "notes": "Sprechertext, 1-2 Sätze"}]}\n'
+        "Jede Folie hat 3 bis 5 kurze Stichpunkte (höchstens 14 Wörter). Die erste Folie ist eine Einleitung, die letzte eine Zusammenfassung."
+    )
+    usage, text = {}, ""
+    gen = generate_claude if pro else generate_gemini
+    try:
+        async for chunk in gen([{"role": "user", "content": prompt}], usage, None, age):
+            text += chunk
+    except UserError as e:
+        raise HTTPException(502, e.code)
+    if not pro:
+        with db() as con:
+            billing.add_tokens(con, uid, usage.get("tokens") or (len(prompt) + len(text)) // 3)
+    try:
+        data = presentation.parse(text)
+        blob = presentation.build(data, n, req.theme)
+    except Exception as e:
+        print(f"Präsentation-Fehler: {e}", file=sys.stderr)
+        raise HTTPException(502, "presentation_failed")
+    name = presentation.safe_name(data.get("title") or topic)
+    return Response(blob, media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                    headers={"Content-Disposition": f'attachment; filename="{name}.pptx"', "X-Filename": f"{name}.pptx"})
+
 # ============================================================ Abo
 async def in_db(fn, *args):
     """Führt fn(con, *args) mit einer Datenbankverbindung in einem Thread aus."""
@@ -1301,7 +1423,7 @@ def wipe_user(con, uid: int):
     con.execute("DELETE FROM chat_pins WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
-                  "reward_custom", "pro_stats", "bans", "user_age"):
+                  "reward_custom", "pro_stats", "bans", "user_age", "image_usage"):
         con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
     con.execute("DELETE FROM users WHERE id = ?", (uid,))
     return sub

@@ -493,6 +493,10 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 
 
   /* ===================== SPRACHMODUS ===================== */
+  #mk { width:38px; height:38px; flex-shrink:0; border:0; border-radius:50%; background:none; color:var(--muted); cursor:pointer; display:grid; place-items:center; transition:.2s; font-size:17px; }
+  #mk:hover { color:var(--text); background:var(--glass); }
+  .mkres img { width:100%; border-radius:16px; margin-top:12px; border:1px solid var(--line); box-shadow:0 14px 40px var(--shadow2); }
+  .mkres { margin-top:8px; } .mkwork { color:var(--muted); font-size:14px; padding:10px 0; }
   #talk { width:38px; height:38px; flex-shrink:0; border:0; border-radius:50%; background:none; color:var(--muted); cursor:pointer; display:grid; place-items:center; transition:.2s; font-size:17px; }
   #talk:hover { color:var(--text); background:var(--glass); }
   #voice { position:fixed; inset:0; z-index:950; display:none; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:24px; text-align:center;
@@ -590,6 +594,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
       <div class="box">
         <button id="attach" type="button" aria-label="Bild einfügen" title="Bild einfügen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
         <button id="tpl" type="button" aria-label="Vorlagen" title="Vorlagen">💡</button>
+        <button id="mk" type="button" aria-label="Erstellen" title="Bild oder Präsentation erstellen">🎨</button>
         <button id="talk" type="button" aria-label="Gespräch" title="Gespräch">🎧</button>
         <button id="mic" type="button" aria-label="Sprechen" title="Sprechen">🎤</button>
         <input id="file" type="file" accept="image/*" multiple hidden>
@@ -630,6 +635,9 @@ Object.assign(I18N.de, {
   glassStr:'Glas-Stärke', effectsOn:'Animationen & Effekte', effectsHint:'Schneeflocken, Blätter und Bewegungen.', setOther:'Sonstiges', shortcutsTitle:'Tastenkürzel',
   shortcutsText:'<span class="kbd">Strg</span> + <span class="kbd">K</span> Suche · <span class="kbd">Strg</span> + <span class="kbd">Umschalt</span> + <span class="kbd">O</span> Neuer Chat · <span class="kbd">Esc</span> Fenster schließen',
   saved:'Gespeichert ✓', resetSet:'Zurücksetzen', tplTitle:'Vorlagen', micNo:'Dein Browser kann nicht zuhören. Probiere Chrome, Edge oder Safari.', micOn:'Ich höre zu…', toBottom:'Nach unten',
+  mk:'Erstellen', mkImage:'Bild erzeugen', mkImgPh:'Beschreibe das Bild, z. B. „Ein Fuchs im Schnee bei Sonnenuntergang, Aquarell“', mkImgBtn:'Bild erzeugen', mkPres:'Präsentation erstellen', mkPresPh:'Thema, z. B. „Das Sonnensystem für die 5. Klasse“',
+  mkPresBtn:'Präsentation erstellen', mkSlides:'Folien', mkTheme:'Design', mkWorking:'Lumora arbeitet… das dauert bis zu einer Minute.', mkDownload:'⬇ Bild speichern', mkPresDone:'Fertig! Deine Präsentation (.pptx) wurde heruntergeladen. Du kannst sie in PowerPoint, Keynote oder Google Folien öffnen.',
+  mkNote:'Bilder werden mit KI erzeugt und nicht gespeichert. Speichere sie gleich.', e_image_limit:'Du hast heute genug Bilder erzeugt. Mit Pro gibt es mehr, und morgen geht es wieder.', e_image_failed:'Das Bild konnte nicht erzeugt werden. Versuche es mit einer anderen Beschreibung.', e_presentation_failed:'Die Präsentation konnte nicht erstellt werden. Versuche es noch einmal.', th_aurora:'Aurora', th_ozean:'Ozean', th_sonne:'Sonne', th_graphit:'Graphit',
   talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -643,6 +651,9 @@ Object.assign(I18N.en, {
   glassStr:'Glass strength', effectsOn:'Animations & effects', effectsHint:'Snowflakes, leaves and motion.', setOther:'Other', shortcutsTitle:'Keyboard shortcuts',
   shortcutsText:'<span class="kbd">Ctrl</span> + <span class="kbd">K</span> Search · <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">O</span> New chat · <span class="kbd">Esc</span> Close window',
   saved:'Saved ✓', resetSet:'Reset', tplTitle:'Templates', micNo:'Your browser cannot listen. Try Chrome, Edge or Safari.', micOn:'Listening…', toBottom:'Scroll down',
+  mk:'Create', mkImage:'Create image', mkImgPh:'Describe the image, e.g. "A fox in the snow at sunset, watercolour"', mkImgBtn:'Create image', mkPres:'Create presentation', mkPresPh:'Topic, e.g. "The solar system for 5th grade"',
+  mkPresBtn:'Create presentation', mkSlides:'Slides', mkTheme:'Design', mkWorking:'Lumora is working… this can take up to a minute.', mkDownload:'⬇ Save image', mkPresDone:'Done! Your presentation (.pptx) was downloaded. Open it in PowerPoint, Keynote or Google Slides.',
+  mkNote:'Images are made with AI and are not stored. Save them right away.', e_image_limit:'You have created enough images today. Pro gives you more, and tomorrow you can create again.', e_image_failed:'The image could not be created. Try a different description.', e_presentation_failed:'The presentation could not be created. Please try again.', th_aurora:'Aurora', th_ozean:'Ocean', th_sonne:'Sun', th_graphit:'Graphite',
   talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1312,6 +1323,52 @@ $('vorb').onclick = () => {
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && TALK) closeTalk(); });
 
+/* ---------- Bilder und Präsentationen erstellen ---------- */
+function openCreate() { openModal('create'); renderCreate(); }
+function renderCreate() {
+  const opt = (v, k) => '<option value="' + v + '">' + t(k) + '</option>';
+  $('mbody').innerHTML = '<h2>🎨 ' + t('mk') + '</h2>' +
+    '<h3 class="sech">🖼 ' + t('mkImage') + '</h3>' +
+    '<form id="mkimg"><textarea id="mkimgp" maxlength="800" placeholder="' + t('mkImgPh').replace(/"/g, '&quot;') + '" required></textarea>' +
+    '<button class="primary" type="submit" style="margin-top:10px">' + t('mkImgBtn') + '</button></form><div id="mkimgres" class="mkres"></div>' +
+    '<h3 class="sech">📊 ' + t('mkPres') + '</h3>' +
+    '<form id="mkpres"><textarea id="mkpresp" maxlength="300" placeholder="' + t('mkPresPh').replace(/"/g, '&quot;') + '" required style="min-height:62px"></textarea>' +
+    '<div class="setrow"><div>' + t('mkSlides') + '</div><div class="seg" data-n="1"></div></div>' +
+    '<div class="setrow"><div>' + t('mkTheme') + '</div><select id="mkth" style="background:var(--inp);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit">' + opt('aurora', 'th_aurora') + opt('ozean', 'th_ozean') + opt('sonne', 'th_sonne') + opt('graphit', 'th_graphit') + '</select></div>' +
+    '<button class="primary" type="submit" style="margin-top:6px">' + t('mkPresBtn') + '</button></form><div id="mkpresres" class="mkres"></div>' +
+    '<p style="color:var(--muted);font-size:12px;margin-top:14px">' + t('mkNote') + '</p>';
+  const seg = document.querySelector('[data-n]'); seg.innerHTML = [5, 8, 12].map(n => '<button type="button" data-v="' + n + '" class="' + (n === 8 ? 'on' : '') + '">' + n + '</button>').join('');
+}
+$('mk').onclick = openCreate;
+$('mbody').addEventListener('click', e => {
+  const b = e.target.closest('[data-n] button'); if (!b || $('modal').dataset.view !== 'create') return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+});
+$('mbody').addEventListener('submit', async e => {
+  if ($('modal').dataset.view !== 'create') return;
+  e.preventDefault();
+  const isImg = e.target.id === 'mkimg'; if (!isImg && e.target.id !== 'mkpres') return;
+  const out = $(isImg ? 'mkimgres' : 'mkpresres'), btn = e.target.querySelector('button[type=submit]');
+  out.innerHTML = '<div class="mkwork">⏳ ' + t('mkWorking') + '</div>'; btn.disabled = true;
+  try {
+    const r = await fetch(isImg ? '/api/image' : '/api/presentation', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(isImg ? { prompt: $('mkimgp').value } : { topic: $('mkpresp').value, slides: parseInt(document.querySelector('[data-n] .on').dataset.v, 10), theme: $('mkth').value }),
+    });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); out.innerHTML = '<div class="mkwork">⚠️ ' + errText(j.detail) + '</div>'; }
+    else if (isImg) {
+      const j = await r.json(); out.innerHTML = '';
+      const im = document.createElement('img'); im.src = j.image; im.alt = ''; out.appendChild(im);
+      const a = document.createElement('a'); a.className = 'btn'; a.style.cssText = 'display:inline-block;margin-top:10px;text-decoration:none'; a.href = j.image; a.download = 'lumora-bild.' + (j.image.startsWith('data:image/jpeg') ? 'jpg' : j.image.startsWith('data:image/webp') ? 'webp' : 'png'); a.textContent = t('mkDownload'); out.appendChild(a);
+    } else {
+      const blob = await r.blob(), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = (r.headers.get('X-Filename') || 'praesentation.pptx'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      out.innerHTML = '<div class="mkwork">✅ ' + t('mkPresDone') + '</div>';
+    }
+  } catch (err) { out.innerHTML = '<div class="mkwork">⚠️ ' + t('connErr') + '</div>'; }
+  btn.disabled = false;
+});
+
 /* ---------- Chat exportieren (als Textdatei) ---------- */
 $('exportbtn').onclick = async () => {
   if (currentId === null) return;
@@ -1333,7 +1390,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o' && $('main').style.display === 'flex') { e.preventDefault(); $('newchat').click(); }
   if (e.key === 'Escape') { closeModal(); $('tplmenu').classList.remove('open'); }
 });
-function applyLabels() { $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('tobottom').title = t('toBottom'); }
+function applyLabels() { $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('mk').title = t('mk'); $('tobottom').title = t('toBottom'); }
 applyLabels();
 
 /* ---------- Plan, Konto, Abo, Admin ---------- */

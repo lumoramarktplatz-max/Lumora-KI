@@ -123,6 +123,7 @@ SCHEMA = [
     "CREATE TABLE IF NOT EXISTS reward_custom (user_id INTEGER NOT NULL PRIMARY KEY, cfg TEXT NOT NULL)",
     # Gesperrte Konten (Admin): kein Login, bestehende Sitzungen werden beendet
     "CREATE TABLE IF NOT EXISTS bans (user_id INTEGER NOT NULL PRIMARY KEY, created REAL NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS image_usage (user_id INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))",
     "CREATE TABLE IF NOT EXISTS chat_pins (chat_id INTEGER NOT NULL PRIMARY KEY)",
     # Geburtsjahr (für altersgerechte Antworten)
     "CREATE TABLE IF NOT EXISTS user_age (user_id INTEGER NOT NULL PRIMARY KEY, birth_year INTEGER NOT NULL)",
