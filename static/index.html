@@ -865,7 +865,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
     <button class="primary" id="newchat" type="button"><span style="font-size:18px;line-height:1">+</span> <span id="newchatT">Neuer Chat</span></button>
     <input id="search" type="search" placeholder="Chats durchsuchen…" autocomplete="off">
     <div id="list"></div>
-    <div id="sidefoot"><button class="btn" id="sidelb" type="button"></button><button class="btn" id="favsbtn" type="button"></button><button class="btn" id="sidelogout" type="button"></button><button class="btn" id="printbtn" type="button"></button><button class="btn" id="exportbtn" type="button"></button><button class="btn" id="delallbtn" type="button"></button></div>
+    <div id="sidefoot"><button class="btn" id="sugbtn" type="button"></button><button class="btn" id="sidelb" type="button"></button><button class="btn" id="favsbtn" type="button"></button><button class="btn" id="sidelogout" type="button"></button><button class="btn" id="printbtn" type="button"></button><button class="btn" id="exportbtn" type="button"></button><button class="btn" id="delallbtn" type="button"></button></div>
   </div>
   <div id="col">
     <div id="chat"></div>
@@ -935,6 +935,7 @@ Object.assign(I18N.de, {
   mkIntentWs:'Ich erstelle dein Arbeitsblatt zum Thema „{n}“ … das dauert einen Moment.', mkIntentOpen:'Dafür öffne ich das Erstellen-Fenster. Prüfe das Thema und tippe auf den Knopf.',
   pdfSec:'PDF erstellen', pdfPh:'Was soll im PDF stehen? z. B. „Eine Zusammenfassung über den Zweiten Weltkrieg“ oder „Ein Brief an meinen Vermieter wegen der Heizung“', pdfKind:'Art', dk_doc:'Dokument', dk_summary:'Zusammenfassung', dk_letter:'Brief', dk_study:'Lernzettel', dk_checklist:'Checkliste', dk_story:'Geschichte', pdfLen:'Länge', dl_short:'Kurz', dl_medium:'Mittel', dl_long:'Lang', pdfBtn:'PDF erstellen', e_document_failed:'Das Dokument konnte nicht erstellt werden. Versuche es noch einmal.', mkIntentDoc:'Ich erstelle dein Dokument … das dauert einen Moment.',
   webSec:'Internet & Standort', web:'Websuche', webHint:'Lumora darf für aktuelle Fragen im Internet suchen (Nachrichten, Wetter, Öffnungszeiten …).', loc:'Standort für „in der Nähe“', locHint:'Bei Fragen wie „nächste Apotheke“ fragt dein Browser, ob du den Standort teilen willst. Er wird nicht gespeichert.',
+  sugBtn:'Verbesserung vorschlagen', sugTitle:'Verbesserung vorschlagen', sugIntro:'Was kann Lumora besser machen? Schreib hier deine Idee oder deinen Wunsch. Nur du und das Lumora-Team sehen sie, andere Nutzer nicht.', sugPh:'z. B. „Ich wünsche mir einen Lernmodus mit Quiz.“', sugSend:'Absenden', sugThanks:'Danke! Dein Vorschlag ist angekommen.', sugMine:'Deine Vorschläge', sugEmpty:'Noch keine Vorschläge.', sug_open:'Offen', sug_planned:'Geplant', sug_done:'Umgesetzt', e_suggestion_rate:'Du hast heute schon genug Vorschläge gesendet. Probiere es morgen wieder.',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -963,6 +964,7 @@ Object.assign(I18N.en, {
   mkIntentWs:'I am creating your worksheet about "{n}" … this takes a moment.', mkIntentOpen:'I am opening the Create window for that. Check the topic and tap the button.',
   pdfSec:'Create PDF', pdfPh:'What should the PDF contain? e.g. "A summary about World War II" or "A letter to my landlord about the heating"', pdfKind:'Type', dk_doc:'Document', dk_summary:'Summary', dk_letter:'Letter', dk_study:'Study sheet', dk_checklist:'Checklist', dk_story:'Story', pdfLen:'Length', dl_short:'Short', dl_medium:'Medium', dl_long:'Long', pdfBtn:'Create PDF', e_document_failed:'The document could not be created. Please try again.', mkIntentDoc:'I am creating your document … this takes a moment.',
   webSec:'Internet & location', web:'Web search', webHint:'Lumora may search the internet for current questions (news, weather, opening hours …).', loc:'Location for "nearby"', locHint:'For questions like "nearest pharmacy" your browser asks whether to share your location. It is not stored.',
+  sugBtn:'Suggest an improvement', sugTitle:'Suggest an improvement', sugIntro:'What could Lumora do better? Write your idea or wish here. Only you and the Lumora team can see it, other users cannot.', sugPh:'e.g. "I would like a study mode with quizzes."', sugSend:'Send', sugThanks:'Thank you! Your suggestion has arrived.', sugMine:'Your suggestions', sugEmpty:'No suggestions yet.', sug_open:'Open', sug_planned:'Planned', sug_done:'Done', e_suggestion_rate:'You have sent enough suggestions today. Please try again tomorrow.',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1957,6 +1959,75 @@ $('sidelb').onclick = () => { $('side').classList.remove('open'); $('lbbtn').cli
 $('sidelogout').onclick = () => $('logout').click();
 $('wsclose').onclick = () => { $('wsview').classList.remove('open'); delete root.dataset.print; };
 
+/* ---------- Verbesserungsvorschläge (sehen nur der Absender und der Admin) ---------- */
+function openSuggest() { $('side').classList.remove('open'); openModal('suggest'); renderSuggest(); }
+async function renderSuggest() {
+  $('mbody').innerHTML = '<h2>💡 ' + t('sugTitle') + '</h2><p class="muted">' + t('sugIntro') + '</p>' +
+    '<form id="sugform"><textarea id="sugtext" maxlength="1000" required style="min-height:110px" placeholder="' + t('sugPh').replace(/"/g, '&quot;') + '"></textarea>' +
+    '<button class="primary" type="submit" style="margin-top:8px">' + t('sugSend') + '</button></form><div id="sugmsg" class="muted" style="margin-top:8px"></div>' +
+    '<h3>' + t('sugMine') + '</h3><div id="suglist"><p class="muted">…</p></div>';
+  await loadMySuggestions();
+}
+async function loadMySuggestions() {
+  const box = $('suglist'); if (!box) return;
+  const r = await fetch('/api/suggestions'); const list = await r.json().catch(() => []);
+  box.innerHTML = '';
+  if (!r.ok || !list.length) { box.innerHTML = '<p class="muted">' + t('sugEmpty') + '</p>'; return; }
+  for (const x of list) {
+    const d = document.createElement('div'); d.className = 'card'; d.style.margin = '0 0 8px';
+    const tag = document.createElement('span'); tag.className = 'tag' + (x.status === 'done' ? ' pro' : ''); tag.textContent = t('sug_' + x.status);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.textContent = '✕'; del.dataset.sdel = x.id; del.style.cssText = 'float:inline-end;padding:2px 9px';
+    const p = document.createElement('p'); p.style.whiteSpace = 'pre-wrap'; p.textContent = x.body;
+    const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = new Date(x.created * 1000).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+    d.append(del, tag, p, sm); box.appendChild(d);
+  }
+}
+$('sugbtn').onclick = openSuggest;
+$('mbody').addEventListener('submit', async e => {
+  if (e.target.id !== 'sugform') return; e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+  const r = await fetch('/api/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: $('sugtext').value }) });
+  const j = await r.json().catch(() => ({}));
+  btn.disabled = false;
+  if (!r.ok) { $('sugmsg').textContent = '⚠️ ' + errText(j.detail); return; }
+  $('sugtext').value = ''; $('sugmsg').textContent = '✓ ' + t('sugThanks'); loadMySuggestions();
+});
+$('mbody').addEventListener('click', async e => {
+  const d = e.target.closest('[data-sdel]'); if (!d) return;
+  await fetch('/api/suggestions/' + d.dataset.sdel, { method: 'DELETE' }); loadMySuggestions();
+});
+async function openAdminSug() {
+  openModal('adminsug'); $('mbody').innerHTML = '<h2>💡 Verbesserungen</h2><p class="muted">Lädt …</p>';
+  const r = await fetch('/api/admin/suggestions'); const list = await r.json().catch(() => []);
+  if (!r.ok) { $('mbody').innerHTML = '<h2>💡 Verbesserungen</h2><p>' + esc(list.detail || 'Fehler') + '</p>'; return; }
+  $('mbody').innerHTML = '<h2>💡 Verbesserungen</h2><p class="muted">Vorschläge deiner Nutzer. Nur du und der Absender seht sie. Mit „Geplant“ und „Erledigt“ sieht der Absender, wie weit es ist.</p>';
+  const box = document.createElement('div');
+  if (!list.length) box.innerHTML = '<p class="muted">Noch keine Vorschläge.</p>';
+  for (const x of list) {
+    const d = document.createElement('div'); d.className = 'card'; d.style.margin = '0 0 8px';
+    const head = document.createElement('div'); head.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    const n = document.createElement('b'); n.textContent = x.username;
+    const tag = document.createElement('span'); tag.className = 'tag' + (x.status === 'done' ? ' pro' : ''); tag.textContent = { open: 'Offen', planned: 'Geplant', done: 'Erledigt' }[x.status];
+    const sm = document.createElement('small'); sm.className = 'muted'; sm.textContent = new Date(x.created * 1000).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' });
+    head.append(n, tag, sm);
+    const p = document.createElement('p'); p.style.whiteSpace = 'pre-wrap'; p.textContent = x.body;
+    const acts = document.createElement('div'); acts.className = 'row2';
+    for (const [st, lb] of [['open', 'Offen'], ['planned', '🛠 Geplant'], ['done', '✓ Erledigt']]) {
+      if (st === x.status) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = lb; b.dataset.sugst = st; b.dataset.id = x.id; acts.appendChild(b);
+    }
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn danger'; del.textContent = '🗑'; del.dataset.sugdel = x.id; acts.appendChild(del);
+    d.append(head, p, acts); box.appendChild(d);
+  }
+  $('mbody').appendChild(box);
+  $('mbody').insertAdjacentHTML('beforeend', '<div class="row2" style="margin-top:14px"><button class="btn" data-a="sadmin" type="button">← Zurück zum Admin-Bereich</button></div>');
+}
+$('mbody').addEventListener('click', async e => {
+  const s = e.target.closest('[data-sugst]'), d = e.target.closest('[data-sugdel]');
+  if (s) { await fetch('/api/admin/suggestions/' + s.dataset.id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: s.dataset.sugst }) }); openAdminSug(); }
+  if (d) { if (!confirm('Vorschlag löschen?')) return; await fetch('/api/admin/suggestions/' + d.dataset.sugdel, { method: 'DELETE' }); openAdminSug(); }
+});
+
 /* ---------- Chat exportieren (als Textdatei) ---------- */
 $('exportbtn').onclick = async () => {
   if (currentId === null) return;
@@ -1978,7 +2049,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o' && $('main').style.display === 'flex') { e.preventDefault(); $('newchat').click(); }
   if (e.key === 'Escape') { closeModal(); $('tplmenu').classList.remove('open'); }
 });
-function applyLabels() { $('sidelb').textContent = '🏆 ' + t('lbTitle'); $('sidelogout').textContent = '⎋ ' + t('logout'); $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('favsbtn').textContent = '⭐ ' + t('favs'); $('printbtn').textContent = '🖨 ' + t('print'); $('sidetoggle').title = t('sideToggle'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('mk').title = t('mk'); $('tobottom').title = t('toBottom'); }
+function applyLabels() { $('sugbtn').textContent = '💡 ' + t('sugBtn'); $('sidelb').textContent = '🏆 ' + t('lbTitle'); $('sidelogout').textContent = '⎋ ' + t('logout'); $('search').placeholder = t('search'); $('exportbtn').textContent = '⬇ ' + t('exportChat'); $('favsbtn').textContent = '⭐ ' + t('favs'); $('printbtn').textContent = '🖨 ' + t('print'); $('sidetoggle').title = t('sideToggle'); $('delallbtn').textContent = '🗑 ' + t('delAll'); $('setbtn').title = t('settings'); $('tpl').title = t('tplTitle'); $('talk').title = t('talk'); $('mk').title = t('mk'); $('tobottom').title = t('toBottom'); }
 applyLabels();
 
 /* ---------- Plan, Konto, Abo, Admin ---------- */
@@ -2301,7 +2372,7 @@ async function openAdmin() {
   $('mbody').innerHTML = '<h2>Admin-Bereich</h2><p class="muted">' + esc(modeTxt) + '</p>' +
     (j.db.persistent ? '<p class="muted">✓ Daten werden dauerhaft gespeichert' + (j.db.postgres ? ' (Postgres)' : '') + '. Updates löschen nichts.</p>' :
       '<div class="card warn"><b>⚠️ ACHTUNG: Die Datenbank ist NICHT dauerhaft!</b><br>Konten, Chats und Abos gehen bei jedem Update verloren. Trage auf Render <code>DATABASE_URL</code> (Neon) ein.</div>') +
-    '<div class="row2"><button class="btn" data-a="support" type="button">📬 Support-Postfach' + (SUP.admin_unread ? '<span class="badge">' + SUP.admin_unread + '</span>' : '') + '</button>' +
+    '<div class="row2"><button class="btn" data-a="sugadmin" type="button">💡 Verbesserungen</button><button class="btn" data-a="support" type="button">📬 Support-Postfach' + (SUP.admin_unread ? '<span class="badge">' + SUP.admin_unread + '</span>' : '') + '</button>' +
     '<button class="btn" data-a="export" type="button">⬇ Abo-Liste herunterladen</button>' +
     '<button class="btn" data-a="testpro" type="button">🔌 Pro-Verbindung testen</button></div><div id="testres"></div>' +
     '<h3>Verkauf</h3><div class="card"><b>' + (s.sales_open ? 'Verkauf ist offen' : 'Verkauf ist GESPERRT') + '</b><p class="muted">' +
@@ -2384,6 +2455,7 @@ $('mbody').addEventListener('click', async e => {
   const a = b.dataset.a, id = b.dataset.id;
   let j = null;
   if (a === 'back') { openAccount(); return; }
+  if (a === 'sugadmin') { openAdminSug(); return; }
   if (a === 'support' || a === 'sback') { openAdminSupport(); return; }
   if (a === 'sadmin') { openAdmin(); return; }
   if (a === 'sthread') { openAdminThread(id); return; }

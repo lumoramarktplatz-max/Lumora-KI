@@ -1170,6 +1170,82 @@ async def stripe_webhook(request: Request):
     return {"received": True}
 
 
+
+# ============================================================ Verbesserungsvorschläge
+SUG_MAX = 1000
+SUG_PER_DAY = 5
+SUG_STATUS = ("open", "planned", "done")
+
+
+class SuggestionIn(BaseModel):
+    body: str
+
+
+class SuggestionStatus(BaseModel):
+    status: str
+
+
+@app.get("/api/suggestions")
+def suggestions_mine(user=Depends(current_user)):
+    """Jeder sieht nur seine eigenen Vorschläge."""
+    with db() as con:
+        rows = con.execute(
+            "SELECT id, body, created, status FROM suggestions WHERE user_id = ? ORDER BY id DESC LIMIT 100", (user["id"],)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/suggestions")
+def suggestion_add(req: SuggestionIn, user=Depends(current_user)):
+    body = req.body.strip()
+    if len(body) < 5:
+        raise HTTPException(400, "msg_empty")
+    if len(body) > SUG_MAX:
+        raise HTTPException(400, "msg_long")
+    now = time.time()
+    with db() as con:
+        n = con.execute(
+            "SELECT COUNT(*) AS n FROM suggestions WHERE user_id = ? AND created > ?", (user["id"], now - 86400)
+        ).fetchone()["n"]
+        if n >= SUG_PER_DAY:
+            raise HTTPException(429, "suggestion_rate")
+        con.execute("INSERT INTO suggestions (user_id, body, created, status) VALUES (?, ?, ?, 'open')", (user["id"], body, now))
+    return {"ok": True}
+
+
+@app.delete("/api/suggestions/{sid}")
+def suggestion_delete_own(sid: int, user=Depends(current_user)):
+    with db() as con:
+        con.execute("DELETE FROM suggestions WHERE id = ? AND user_id = ?", (sid, user["id"]))
+    return {"ok": True}
+
+
+@app.get("/api/admin/suggestions")
+def admin_suggestions(admin=Depends(require_admin)):
+    with db() as con:
+        rows = con.execute(
+            "SELECT s.id, s.user_id, u.username, s.body, s.created, s.status FROM suggestions s "
+            "JOIN users u ON u.id = s.user_id ORDER BY (CASE WHEN s.status = 'done' THEN 1 ELSE 0 END), s.id DESC LIMIT 500"
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/admin/suggestions/{sid}")
+def admin_suggestion_status(sid: int, req: SuggestionStatus, admin=Depends(require_admin)):
+    if req.status not in SUG_STATUS:
+        raise HTTPException(400, "Ungültiger Status")
+    with db() as con:
+        con.execute("UPDATE suggestions SET status = ? WHERE id = ?", (req.status, sid))
+    return {"ok": True}
+
+
+@app.delete("/api/admin/suggestions/{sid}")
+def admin_suggestion_delete(sid: int, admin=Depends(require_admin)):
+    with db() as con:
+        con.execute("DELETE FROM suggestions WHERE id = ?", (sid,))
+    return {"ok": True}
+
+
 # ============================================================ Support (Mensch antwortet)
 SUPPORT_MAX, SUPPORT_PER_HOUR = 2000, 20
 
@@ -1633,7 +1709,7 @@ def wipe_user(con, uid: int):
     con.execute("DELETE FROM chat_pins WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
-                  "reward_custom", "pro_stats", "bans", "user_age", "image_usage"):
+                  "reward_custom", "pro_stats", "bans", "user_age", "image_usage", "suggestions"):
         con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
     con.execute("DELETE FROM users WHERE id = ?", (uid,))
     return sub

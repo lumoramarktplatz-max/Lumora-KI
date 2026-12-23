@@ -125,6 +125,10 @@ SCHEMA = [
     "CREATE TABLE IF NOT EXISTS bans (user_id INTEGER NOT NULL PRIMARY KEY, created REAL NOT NULL)",
     "CREATE TABLE IF NOT EXISTS image_usage (user_id INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))",
     "CREATE TABLE IF NOT EXISTS chat_pins (chat_id INTEGER NOT NULL PRIMARY KEY)",
+    # Verbesserungsvorschläge von Nutzern (nur Absender und Admin sehen sie); status: open / planned / done
+    "CREATE TABLE IF NOT EXISTS suggestions (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, "
+    "body TEXT NOT NULL, created REAL NOT NULL, status TEXT NOT NULL DEFAULT 'open')",
+    "CREATE INDEX IF NOT EXISTS idx_suggestions_user ON suggestions(user_id, id)",
     # Geburtsjahr (für altersgerechte Antworten)
     "CREATE TABLE IF NOT EXISTS user_age (user_id INTEGER NOT NULL PRIMARY KEY, birth_year INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS pro_stats (user_id INTEGER NOT NULL PRIMARY KEY, "
