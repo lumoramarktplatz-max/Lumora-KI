@@ -22,7 +22,8 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-import billing  # noqa: E402  (nach load_dotenv, weil dort Umgebungsvariablen gelesen werden)
+import billing  # noqa: E402
+import legal  # noqa: E402  (nach load_dotenv, weil dort Umgebungsvariablen gelesen werden)
 from database import PG, UNIQUE_ERRORS, close_pool, db, init_db  # noqa: E402
 
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
@@ -1146,6 +1147,16 @@ async def admin_delete_user(uid: int, admin=Depends(require_admin)):
 @app.get("/api/health")
 async def health():
     return {"ok": True, "persistent_db": PG or not ON_RENDER}
+
+
+@app.get("/impressum")
+async def impressum_page():
+    return HTMLResponse(legal.impressum())
+
+
+@app.get("/datenschutz")
+async def datenschutz_page():
+    return HTMLResponse(legal.datenschutz())
 
 
 @app.get("/")

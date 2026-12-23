@@ -380,6 +380,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   .ccbox p { margin:0 0 14px; color:var(--muted); font-size:15px; line-height:1.55; }
   .ccbox .ccwarn { display:none; color:var(--errc); font-weight:600; }
   .ccbox .ccwarn.show { display:block; }
+  .legal { text-align:center; font-size:13px; color:var(--muted); margin:6px 0 8px; } .legal a { color:var(--muted); text-decoration:underline; } .legal a:hover { color:var(--text); }
   .ccbtns { display:flex; gap:10px; justify-content:center; margin-top:6px; }
   .ccbtns .primary { padding:12px 26px; } .ccbtns .ghost { padding:12px 22px; font-size:15px; border-radius:16px; }
 </style>
@@ -414,6 +415,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   <div id="err"></div>
   <button id="abtn" class="primary">Anmelden</button>
   <button id="toggle" type="button" class="link">Noch kein Konto? Registrieren</button>
+  <div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a></div>
 </form>
 
 <div id="main">
@@ -440,6 +442,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 <div id="consent" role="dialog" aria-modal="true" aria-labelledby="cctitle"><div class="ccbox">
   <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
   <h2 id="cctitle"></h2><p id="cctext"></p><p id="ccwarn" class="ccwarn"></p>
+<div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a></div>
   <div class="ccbtns"><button id="ccno" class="ghost" type="button"></button><button id="ccyes" class="primary" type="button"></button></div>
 </div></div>
 <div id="toast"></div>

@@ -21,6 +21,12 @@ services:
         value: claude-sonnet-5-5   # Pro-Plan: Claude
       - key: PAYMENTS_MODE
         sync: false          # im Render-Dashboard setzen: off = keine Bezahlung | test = simuliert | stripe = echt
+      - key: LEGAL_NAME
+        sync: false          # Impressum/Datenschutz: dein vollständiger Name
+      - key: LEGAL_ADDRESS
+        sync: false          # Impressum: ladungsfähige Anschrift (Zeilenumbruch erlaubt)
+      - key: LEGAL_EMAIL
+        sync: false          # Impressum/Datenschutz: Kontakt-E-Mail
       - key: ADMIN_PASSWORD
         sync: false          # optional: Start-Passwort für den Admin "Matic" (sonst VIP)
       - key: STRIPE_SECRET_KEY
