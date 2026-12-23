@@ -638,6 +638,7 @@ Object.assign(I18N.de, {
   mk:'Erstellen', mkImage:'Bild erzeugen', mkImgPh:'Beschreibe das Bild, z. B. „Ein Fuchs im Schnee bei Sonnenuntergang, Aquarell“', mkImgBtn:'Bild erzeugen', mkPres:'Präsentation erstellen', mkPresPh:'Thema, z. B. „Das Sonnensystem für die 5. Klasse“',
   mkPresBtn:'Präsentation erstellen', mkSlides:'Folien', mkTheme:'Design', mkWorking:'Lumora arbeitet… das dauert bis zu einer Minute.', mkDownload:'⬇ Bild speichern', mkPresDone:'Fertig! Deine Präsentation (.pptx) wurde heruntergeladen. Du kannst sie in PowerPoint, Keynote oder Google Folien öffnen.',
   mkNote:'Bilder werden mit KI erzeugt und nicht gespeichert. Speichere sie gleich.', e_image_limit:'Du hast heute genug Bilder erzeugt. Mit Pro gibt es mehr, und morgen geht es wieder.', e_image_failed:'Das Bild konnte nicht erzeugt werden. Versuche es mit einer anderen Beschreibung.', e_presentation_failed:'Die Präsentation konnte nicht erstellt werden. Versuche es noch einmal.', th_aurora:'Aurora', th_ozean:'Ozean', th_sonne:'Sonne', th_graphit:'Graphit',
+  srNotAllowed:'Kein Zugriff auf das Mikrofon. Tippe in der Adressleiste auf das Schloss-Symbol und erlaube das Mikrofon für diese Seite.', srNetwork:'Die Spracherkennung deines Browsers ist nicht erreichbar. Das passiert z. B. im Brave-Browser oder ohne Internet. Probiere Chrome, Edge oder Safari.', srNoMic:'Es wurde kein Mikrofon gefunden.', srLang:'Diese Sprache kann dein Browser nicht verstehen.', srNoSpeech:'Ich habe nichts gehört. Sprich nach dem Tippen etwas lauter.', srOther:'Die Spracherkennung hat nicht geklappt',
   talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -654,6 +655,7 @@ Object.assign(I18N.en, {
   mk:'Create', mkImage:'Create image', mkImgPh:'Describe the image, e.g. "A fox in the snow at sunset, watercolour"', mkImgBtn:'Create image', mkPres:'Create presentation', mkPresPh:'Topic, e.g. "The solar system for 5th grade"',
   mkPresBtn:'Create presentation', mkSlides:'Slides', mkTheme:'Design', mkWorking:'Lumora is working… this can take up to a minute.', mkDownload:'⬇ Save image', mkPresDone:'Done! Your presentation (.pptx) was downloaded. Open it in PowerPoint, Keynote or Google Slides.',
   mkNote:'Images are made with AI and are not stored. Save them right away.', e_image_limit:'You have created enough images today. Pro gives you more, and tomorrow you can create again.', e_image_failed:'The image could not be created. Try a different description.', e_presentation_failed:'The presentation could not be created. Please try again.', th_aurora:'Aurora', th_ozean:'Ocean', th_sonne:'Sun', th_graphit:'Graphite',
+  srNotAllowed:'No access to the microphone. Tap the lock icon in the address bar and allow the microphone for this site.', srNetwork:'Your browser\'s speech recognition is not reachable. This happens e.g. in the Brave browser or without internet. Try Chrome, Edge or Safari.', srNoMic:'No microphone was found.', srLang:'Your browser cannot understand this language.', srNoSpeech:'I did not hear anything. Speak a bit louder after tapping.', srOther:'Speech recognition did not work',
   talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1238,6 +1240,9 @@ document.addEventListener('click', e => { if (!e.target.closest('#tplmenu') && !
 
 /* ---------- Sprechen (Spracheingabe, wenn der Browser es kann) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function srErrText(code) {
+  return { 'not-allowed': t('srNotAllowed'), 'service-not-allowed': t('srNotAllowed'), 'network': t('srNetwork'), 'audio-capture': t('srNoMic'), 'language-not-supported': t('srLang'), 'no-speech': t('srNoSpeech') }[code] || (t('srOther') + ' (' + code + ')');
+}
 let rec = null;
 $('mic').onclick = () => {
   if (!SR) { toast(t('micNo')); return; }
@@ -1246,8 +1251,9 @@ $('mic').onclick = () => {
   const base = input.value ? input.value + ' ' : '';
   rec.onresult = ev => { input.value = base + [...ev.results].map(r => r[0].transcript).join(''); grow(); };
   rec.onend = () => { $('mic').classList.remove('on'); rec = null; };
-  rec.onerror = () => { $('mic').classList.remove('on'); rec = null; };
-  $('mic').classList.add('on'); toast(t('micOn')); rec.start();
+  rec.onerror = ev => { $('mic').classList.remove('on'); rec = null; if (ev.error !== 'aborted') toast(srErrText(ev.error)); };
+  $('mic').classList.add('on'); toast(t('micOn'));
+  try { rec.start(); } catch (e) { $('mic').classList.remove('on'); rec = null; toast(srErrText(String(e.name || e))); }
 };
 
 /* ---------- Gesprächsmodus: sprechen und Antwort vorgelesen bekommen ---------- */
@@ -1288,9 +1294,9 @@ function talkListen() {
   talkRec.onend = async () => {
     talkRec = null;
     if (!TALK) return;
-    if (failed === 'not-allowed' || failed === 'service-not-allowed') { vstate('idle', t('talkNoMic')); return; }
+    if (failed && failed !== 'no-speech' && failed !== 'aborted') { vstate('idle', srErrText(failed)); return; }
     if (!finalText.trim()) {
-      if (++talkMisses >= 3) { vstate('idle', ''); return; }
+      if (++talkMisses >= 3) { vstate('idle', srErrText('no-speech')); return; }
       setTimeout(talkListen, 300); return;
     }
     talkMisses = 0;
@@ -1305,7 +1311,7 @@ function talkListen() {
     await speak(answer);
     if (TALK) talkListen();
   };
-  try { talkRec.start(); } catch (e) { vstate('idle', t('talkErr')); }
+  try { talkRec.start(); } catch (e) { vstate('idle', srErrText(String(e.name || e))); }
 }
 function openTalk() {
   if (!SR || !synth) { toast(t('talkNoVoice')); return; }
