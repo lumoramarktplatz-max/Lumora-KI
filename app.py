@@ -321,8 +321,15 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 DUMMY_SALT = b"\0" * 16
 
 
+def require_consent(request: Request):
+    """Ohne Zustimmung zu den notwendigen Cookies gibt es kein Konto und keine Anmeldung."""
+    if request.cookies.get("lumora_consent") != "1":
+        raise HTTPException(403, "consent_required")
+
+
 @app.post("/api/register")
-def register(creds: Credentials, response: Response):
+def register(creds: Credentials, response: Response, request: Request):
+    require_consent(request)
     if not USERNAME_RE.match(creds.username):
         raise HTTPException(400, "bad_username")
     if not 8 <= len(creds.password) <= 200:
@@ -341,7 +348,8 @@ def register(creds: Credentials, response: Response):
 
 
 @app.post("/api/login")
-def login(creds: Credentials, response: Response):
+def login(creds: Credentials, response: Response, request: Request):
+    require_consent(request)
     name = creds.username.strip().lower()[:64]
     now = time.time()
     with db() as con:
