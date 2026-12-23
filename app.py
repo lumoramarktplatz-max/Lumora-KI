@@ -108,6 +108,10 @@ def gemini_safety(age):
 
 
 def get_age(con, uid):
+    # Admin-Konten brauchen kein Geburtsjahr und haben keine Alters-Einschränkungen
+    p = con.execute("SELECT is_admin FROM profiles WHERE user_id = ?", (uid,)).fetchone()
+    if p and p["is_admin"]:
+        return 99
     row = con.execute("SELECT birth_year FROM user_age WHERE user_id = ?", (uid,)).fetchone()
     return (datetime.now().year - row["birth_year"]) if row else None
 
@@ -1374,9 +1378,9 @@ async def datenschutz_page():
 async def index():
     """Startseite; i18n.js bekommt eine Versionsnummer, damit Browser nach Updates nie eine alte Datei benutzen."""
     try:
-        ver = str(int(os.path.getmtime("static/i18n.js")))
+        ver = str(int(max(os.path.getmtime("static/i18n.js"), os.path.getmtime("static/i18n2.js"))))
         with open("static/index.html", encoding="utf-8") as f:
-            html = f.read().replace('src="/static/i18n.js"', f'src="/static/i18n.js?v={ver}"')
+            html = f.read().replace('src="/static/i18n.js"', f'src="/static/i18n.js?v={ver}"').replace('src="/static/i18n2.js"', f'src="/static/i18n2.js?v={ver}"')
     except OSError:
         return FileResponse("static/index.html")
     return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
