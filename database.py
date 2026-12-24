@@ -129,6 +129,11 @@ SCHEMA = [
     "CREATE TABLE IF NOT EXISTS suggestions (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, "
     "body TEXT NOT NULL, created REAL NOT NULL, status TEXT NOT NULL DEFAULT 'open')",
     "CREATE INDEX IF NOT EXISTS idx_suggestions_user ON suggestions(user_id, id)",
+    # Gedächtnis: Dinge, die sich Lumora über den Nutzer merken soll (vom Nutzer selbst gespeichert)
+    "CREATE TABLE IF NOT EXISTS memories (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, text TEXT NOT NULL, created REAL NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS idx_memories_user ON memories(user_id, id)",
+    # Geteilte Chats (nur Lesezugriff per Link, jederzeit widerrufbar)
+    "CREATE TABLE IF NOT EXISTS shares (token TEXT PRIMARY KEY, chat_id INTEGER NOT NULL, user_id INTEGER NOT NULL, created REAL NOT NULL)",
     # Geburtsjahr (für altersgerechte Antworten)
     "CREATE TABLE IF NOT EXISTS user_age (user_id INTEGER NOT NULL PRIMARY KEY, birth_year INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS pro_stats (user_id INTEGER NOT NULL PRIMARY KEY, "
