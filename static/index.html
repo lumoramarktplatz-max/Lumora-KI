@@ -527,6 +527,20 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   #vhint { color:var(--muted); font-size:13px; }
 
 
+
+  /* ===================== VIDEO ===================== */
+  #vidview { position:fixed; inset:0; z-index:970; display:none; flex-direction:column; background:#07070f; color:#fff; }
+  #vidview.open { display:flex; }
+  #vidbar { display:flex; align-items:center; gap:10px; padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top)); background:#14141f; font-size:14px; }
+  #vidbar button { border:0; border-radius:10px; padding:9px 14px; font:inherit; font-weight:600; cursor:pointer; background:#3a3a48; color:#fff; }
+  #vidstage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:10px; }
+  #vidcanvas, #vidplayer { max-width:100%; max-height:100%; border-radius:14px; background:#000; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+  #vidplayer[hidden], #vidcanvas[hidden] { display:none; }
+  #vidactions { display:flex; gap:10px; justify-content:center; padding:10px 14px; padding-bottom:calc(14px + env(safe-area-inset-bottom)); flex-wrap:wrap; }
+  #vidactions[hidden] { display:none; }
+  #vidactions button { border:0; border-radius:12px; padding:12px 20px; font:inherit; font-weight:700; cursor:pointer; background:#4f7cff; color:#fff; } #vidactions button.sec { background:#3a3a48; }
+  #vidprog { height:4px; background:#2a2a38; } #vidprog i { display:block; height:100%; width:0; background:linear-gradient(90deg,#8b5cf6,#22d3ee); }
+
   /* ===================== ARBEITSBLATT ===================== */
   #wsview { position:fixed; inset:0; z-index:960; display:none; background:#e8e8ec; overflow:auto; padding:70px 16px 40px; }
   #wsview.open { display:block; }
@@ -896,6 +910,7 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   <div class="ccbtns"><button id="ccno" class="ghost" type="button"></button><button id="ccyes" class="primary" type="button"></button></div>
 </div></div>
 <div id="voice" data-s="idle"><button id="vclose" type="button" aria-label="Schließen">✕</button><button id="vorb" type="button" aria-label="Antippen"></button><div id="vstatus"></div><div id="vtext"></div><div id="vhint"></div></div>
+<div id="vidview"><div id="vidbar"><span id="vidstatus"></span><span style="flex:1"></span><button id="vidclose" type="button">✕</button></div><div id="vidprog"><i></i></div><div id="vidstage"><canvas id="vidcanvas"></canvas><video id="vidplayer" controls playsinline hidden></video></div><div id="vidactions" hidden><button id="vidsave" type="button"></button><button id="vidshare" class="sec" type="button" hidden></button></div></div>
 <div id="wsview"><div id="wsbar"><button id="wsprint" type="button"></button><label id="wssolbox"><input type="checkbox" id="wssol" checked><span id="wssoltxt"></span></label><button class="sec" id="wsclose" type="button"></button></div><div id="wspaper"></div><div class="wspaper2" id="wspaper2"></div></div>
 <div id="agegate" class="agegate"><form class="ccbox" id="ageform">
   <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
@@ -936,6 +951,7 @@ Object.assign(I18N.de, {
   pdfSec:'PDF erstellen', pdfPh:'Was soll im PDF stehen? z. B. „Eine Zusammenfassung über den Zweiten Weltkrieg“ oder „Ein Brief an meinen Vermieter wegen der Heizung“', pdfKind:'Art', dk_doc:'Dokument', dk_summary:'Zusammenfassung', dk_letter:'Brief', dk_study:'Lernzettel', dk_checklist:'Checkliste', dk_story:'Geschichte', pdfLen:'Länge', dl_short:'Kurz', dl_medium:'Mittel', dl_long:'Lang', pdfBtn:'PDF erstellen', e_document_failed:'Das Dokument konnte nicht erstellt werden. Versuche es noch einmal.', mkIntentDoc:'Ich erstelle dein Dokument … das dauert einen Moment.',
   webSec:'Internet & Standort', web:'Websuche', webHint:'Lumora darf für aktuelle Fragen im Internet suchen (Nachrichten, Wetter, Öffnungszeiten …).', loc:'Standort für „in der Nähe“', locHint:'Bei Fragen wie „nächste Apotheke“ fragt dein Browser, ob du den Standort teilen willst. Er wird nicht gespeichert.',
   sugBtn:'Verbesserung vorschlagen', sugTitle:'Verbesserung vorschlagen', sugIntro:'Was kann Lumora besser machen? Schreib hier deine Idee oder deinen Wunsch. Nur du und das Lumora-Team sehen sie, andere Nutzer nicht.', sugPh:'z. B. „Ich wünsche mir einen Lernmodus mit Quiz.“', sugSend:'Absenden', sugThanks:'Danke! Dein Vorschlag ist angekommen.', sugMine:'Deine Vorschläge', sugEmpty:'Noch keine Vorschläge.', sug_open:'Offen', sug_planned:'Geplant', sug_done:'Umgesetzt', e_suggestion_rate:'Du hast heute schon genug Vorschläge gesendet. Probiere es morgen wieder.',
+  vidSec:'Video erstellen', vidPh:'Worum soll das Video gehen? z. B. „Ein Erklärvideo über Bienen“ oder „Ein Werbevideo für mein Café“', vs_explain:'Erklärvideo', vs_ad:'Werbung', vs_story:'Geschichte', vs_learn:'Lernvideo', vidFormat:'Format', vf_tall:'Hochkant (Handy)', vf_wide:'Quer (Computer)', vidBtn:'Video erstellen', vidRec:'Wird aufgenommen – bitte diese Seite offen lassen', vidDone:'Fertig!', vidSave:'Video speichern', vidShare:'Teilen', vidUnsupported:'Dein Browser kann keine Videos aufnehmen. Probiere Chrome, Edge oder Safari (iPhone ab iOS 14.5).', e_video_failed:'Das Video konnte nicht erstellt werden. Versuche es noch einmal.', vidProOnly:'Videos erstellen ist nur mit Pro möglich.', e_pro_required:'Das gibt es nur mit Pro.',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -965,6 +981,7 @@ Object.assign(I18N.en, {
   pdfSec:'Create PDF', pdfPh:'What should the PDF contain? e.g. "A summary about World War II" or "A letter to my landlord about the heating"', pdfKind:'Type', dk_doc:'Document', dk_summary:'Summary', dk_letter:'Letter', dk_study:'Study sheet', dk_checklist:'Checklist', dk_story:'Story', pdfLen:'Length', dl_short:'Short', dl_medium:'Medium', dl_long:'Long', pdfBtn:'Create PDF', e_document_failed:'The document could not be created. Please try again.', mkIntentDoc:'I am creating your document … this takes a moment.',
   webSec:'Internet & location', web:'Web search', webHint:'Lumora may search the internet for current questions (news, weather, opening hours …).', loc:'Location for "nearby"', locHint:'For questions like "nearest pharmacy" your browser asks whether to share your location. It is not stored.',
   sugBtn:'Suggest an improvement', sugTitle:'Suggest an improvement', sugIntro:'What could Lumora do better? Write your idea or wish here. Only you and the Lumora team can see it, other users cannot.', sugPh:'e.g. "I would like a study mode with quizzes."', sugSend:'Send', sugThanks:'Thank you! Your suggestion has arrived.', sugMine:'Your suggestions', sugEmpty:'No suggestions yet.', sug_open:'Open', sug_planned:'Planned', sug_done:'Done', e_suggestion_rate:'You have sent enough suggestions today. Please try again tomorrow.',
+  vidSec:'Create video', vidPh:'What should the video be about? e.g. "An explainer about bees" or "An ad for my cafe"', vs_explain:'Explainer', vs_ad:'Ad', vs_story:'Story', vs_learn:'Learning video', vidFormat:'Format', vf_tall:'Vertical (phone)', vf_wide:'Wide (computer)', vidBtn:'Create video', vidRec:'Recording – please keep this page open', vidDone:'Done!', vidSave:'Save video', vidShare:'Share', vidUnsupported:'Your browser cannot record videos. Try Chrome, Edge or Safari (iPhone from iOS 14.5).', e_video_failed:'The video could not be created. Please try again.', vidProOnly:'Creating videos is only available with Pro.', e_pro_required:'This is only available with Pro.',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1472,6 +1489,7 @@ const MAKE_VERB = /\b(mach\w*|erstell\w*|bau\w*|generier\w*|erzeug\w*|schreib\w*
 const MAKE_KINDS = [
   ['ws', /arbeitsblatt|[üu]e?bungsblatt|worksheet|delovni list|fiche d.exercices|ficha de ejercicios|scheda di lavoro|arbejdsark|werkblad|arbetsblad|arbeidsark|tehtävämoniste|karta pracy|pracovní list|radni listić|feladatlap|çalışma kâğıdı|рабочий лист|робочий аркуш|ワークシート|练习单|ورقة عمل/i],
   ['doc', /\bpdf\b|\bdokument\b|\bdocument\b|lernzettel|zusammenfassung|checkliste|\bbrief\b|dokumentu|documento|dokumentti/i],
+  ['vid', /\bvideos?\b|\bclip\b|ビデオ|动画|视频|видео|відео|vidéo|vídeo|\bwideo\b|\bvideó\b/i],
   ['pres', /pr[äa]sentation|powerpoint|\bfolien\b|presentation|slides|predstavitev|pr[ée]sentation|presentaci[óo]n|presentazione|apresenta[çc][ãa]o|præsentation|presentatie|esitys|prezentac|prezentaci|bemutat|sunum|презентаци|プレゼン|演示文稿|عرض تقديمي/i],
   ['img', /\b(bild|foto|zeichnung|image|picture|drawing|painting|slika|imagen|immagine|imagem|billede|afbeelding|bilde|kuva|obraz|obrázek|kép|resim|изображени\w*|картинк\w*|зображення|малюнок)\b|画像|イラスト|图片|圖片|صورة/i],
 ];
@@ -1519,9 +1537,14 @@ async function handleMake(kind, text) {
     } catch (e) { bot.textContent = '⚠️ ' + t('connErr'); }
     return;
   }
+  if (kind === 'vid' && !(acct && acct.plan === 'pro')) {
+    bot.textContent = '🔒 ' + t('vidProOnly');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.style.cssText = 'display:block;margin-top:10px;padding:8px 16px'; b.textContent = '✦ ' + t('getPro'); b.onclick = openAccount; bot.appendChild(b);
+    return;
+  }
   bot.textContent = '🎨 ' + t('mkIntentOpen');
   openCreate();
-  const field = { ws: 'mkwsp', pres: 'mkpresp', img: 'mkimgp', doc: 'mkdocp' }[kind];
+  const field = { ws: 'mkwsp', pres: 'mkpresp', img: 'mkimgp', doc: 'mkdocp', vid: 'mkvidp' }[kind];
   const el = $(field); if (el) { el.value = topic || text.slice(0, 300); el.scrollIntoView(); }
 }
 async function submit(regen) {
@@ -1797,7 +1820,7 @@ $('vorb').onclick = () => {
   else if (s === 'idle') { talkMisses = 0; talkListen(); }
   else if (s === 'listening' && talkRec) { try { talkRec.stop(); } catch (e) {} }
 };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && TALK) closeTalk(); if (e.key === 'Escape' && $('wsview').classList.contains('open')) $('wsclose').click(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('vidview').classList.contains('open')) $('vidclose').click(); if (e.key === 'Escape' && TALK) closeTalk(); if (e.key === 'Escape' && $('wsview').classList.contains('open')) $('wsclose').click(); });
 
 /* ---------- Bilder und Präsentationen erstellen ---------- */
 function openCreate() { openModal('create'); renderCreate(); }
@@ -1812,6 +1835,14 @@ function renderCreate() {
     '<div class="setrow"><div>' + t('mkSlides') + '</div><div class="seg" data-n="1"></div></div>' +
     '<div class="setrow"><div>' + t('mkTheme') + '</div><select id="mkth" style="background:var(--inp);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit">' + opt('aurora', 'th_aurora') + opt('ozean', 'th_ozean') + opt('sonne', 'th_sonne') + opt('graphit', 'th_graphit') + '</select></div>' +
     '<button class="primary" type="submit" style="margin-top:6px">' + t('mkPresBtn') + '</button></form><div id="mkpresres" class="mkres"></div>' +
+    '<h3 class="sech">🎬 ' + t('vidSec') + ' <span class="tag pro">Pro</span></h3>' +
+    ((acct && acct.plan === 'pro') ? '' : '<div class="card"><p>🔒 ' + t('vidProOnly') + '</p><button class="primary" type="button" id="vidgetpro">✦ ' + t('getPro') + '</button></div>') +
+    '<form id="mkvid"' + ((acct && acct.plan === 'pro') ? '' : ' style="display:none"') + '><textarea id="mkvidp" maxlength="400" placeholder="' + t('vidPh').replace(/"/g, '&quot;') + '" required style="min-height:66px"></textarea>' +
+    '<div class="setrow"><div>' + t('pdfKind') + '</div><select id="mkvids">' + [['explain', 'vs_explain'], ['ad', 'vs_ad'], ['story', 'vs_story'], ['learn', 'vs_learn']].map(([v, k]) => '<option value="' + v + '">' + t(k) + '</option>').join('') + '</select></div>' +
+    '<div class="setrow"><div>' + t('pdfLen') + '</div><select id="mkvidl">' + [['short', 'dl_short'], ['medium', 'dl_medium'], ['long', 'dl_long']].map(([v, k]) => '<option value="' + v + '"' + (v === 'short' ? ' selected' : '') + '>' + t(k) + '</option>').join('') + '</select></div>' +
+    '<div class="setrow"><div>' + t('vidFormat') + '</div><select id="mkvidf"><option value="tall">' + t('vf_tall') + '</option><option value="wide">' + t('vf_wide') + '</option></select></div>' +
+    '<div class="setrow"><div>' + t('mkTheme') + '</div><select id="mkvidt">' + [['aurora', 'th_aurora'], ['sonne', 'th_sonne'], ['ozean', 'th_ozean'], ['graphit', 'th_graphit']].map(([v, k]) => '<option value="' + v + '">' + t(k) + '</option>').join('') + '</select></div>' +
+    '<button class="primary" type="submit" style="margin-top:6px">' + t('vidBtn') + '</button></form><div id="mkvidres" class="mkres"></div>' +
     '<h3 class="sech">📄 ' + t('pdfSec') + '</h3>' +
     '<form id="mkdoc"><textarea id="mkdocp" maxlength="500" placeholder="' + t('pdfPh').replace(/"/g, '&quot;') + '" required style="min-height:70px"></textarea>' +
     '<div class="setrow"><div>' + t('pdfKind') + '</div><select id="mkdock">' + [['doc', 'dk_doc'], ['summary', 'dk_summary'], ['letter', 'dk_letter'], ['study', 'dk_study'], ['checklist', 'dk_checklist'], ['story', 'dk_story']].map(([v, k]) => '<option value="' + v + '">' + t(k) + '</option>').join('') + '</select></div>' +
@@ -1837,6 +1868,7 @@ $('mbody').addEventListener('submit', async e => {
   e.preventDefault();
   if (e.target.id === 'mkws') { return makeWorksheet(e.target); }
   if (e.target.id === 'mkdoc') { return makeDocument(e.target); }
+  if (e.target.id === 'mkvid') { return makeVideo(e.target); }
   const isImg = e.target.id === 'mkimg'; if (!isImg && e.target.id !== 'mkpres') return;
   const out = $(isImg ? 'mkimgres' : 'mkpresres'), btn = e.target.querySelector('button[type=submit]');
   out.innerHTML = '<div class="mkwork">⏳ ' + t('mkWorking') + '</div>'; btn.disabled = true;
@@ -2027,6 +2059,147 @@ $('mbody').addEventListener('click', async e => {
   if (s) { await fetch('/api/admin/suggestions/' + s.dataset.id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: s.dataset.sugst }) }); openAdminSug(); }
   if (d) { if (!confirm('Vorschlag löschen?')) return; await fetch('/api/admin/suggestions/' + d.dataset.sugdel, { method: 'DELETE' }); openAdminSug(); }
 });
+
+/* ---------- Videos: Drehbuch von der KI, Bild und Musik baut dein Gerät ---------- */
+const VID_THEMES = { aurora: ['#17124f', '#6d28d9', '#06b6d4'], sonne: ['#5b1d0a', '#f97316', '#ec4899'], ozean: ['#06263d', '#0ea5e9', '#14b8a6'], graphit: ['#0b1020', '#334155', '#94a3b8'] };
+let VID_ABORT = false, VID_REC = null;
+function vidWrap(ctx, text, maxW) {
+  const words = String(text).split(/\s+/), lines = []; let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+  }
+  if (line) lines.push(line); return lines;
+}
+function vidFit(ctx, text, maxW, maxLines, start, min, weight) {
+  for (let s = start; s >= min; s -= 2) { ctx.font = weight + ' ' + s + 'px ' + VID_FONT; const l = vidWrap(ctx, text, maxW); if (l.length <= maxLines) return { size: s, lines: l }; }
+  ctx.font = weight + ' ' + min + 'px ' + VID_FONT; return { size: min, lines: vidWrap(ctx, text, maxW).slice(0, maxLines) };
+}
+const VID_FONT = '-apple-system,"Segoe UI",Inter,Roboto,"Noto Sans",Arial,sans-serif';
+const vidEase = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+function vidMusic(ac, dest, total, style) {
+  const bpm = style === 'story' ? 80 : style === 'learn' ? 96 : 112, beat = 60 / bpm, t0 = ac.currentTime + 0.1;
+  const master = ac.createGain(); master.gain.setValueAtTime(0.0001, t0); master.gain.exponentialRampToValueAtTime(0.9, t0 + 0.8);
+  master.gain.setValueAtTime(0.9, t0 + Math.max(1, total - 2.2)); master.gain.exponentialRampToValueAtTime(0.0001, t0 + total);
+  master.connect(dest);
+  const env = (g, t, a, d, vol) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
+  const tone = (type, f, t, dur, vol, a = 0.02) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; env(g, t, a, dur, vol); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); };
+  const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
+  const roots = [110, 87.31, 130.81, 98];
+  const noise = ac.createBuffer(1, ac.sampleRate * 0.1, ac.sampleRate); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const beats = Math.floor(total / beat);
+  for (let b = 0; b < beats; b++) {
+    const t = t0 + b * beat, bar = Math.floor(b / 4) % 4, step = b % 4;
+    if (step === 0) chords[bar].forEach(f => tone('triangle', f, t, beat * 4 * 0.98, 0.07, 0.25));
+    if (step === 0 || step === 2) tone('sine', roots[bar], t, beat * 0.9, 0.22, 0.01);
+    if (style !== 'story') {
+      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      env(g, t, 0.005, 0.18, 0.5); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.22);
+      const n = ac.createBufferSource(), hg = ac.createGain(), hp = ac.createBiquadFilter(); n.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 7000;
+      env(hg, t + beat / 2, 0.003, 0.05, 0.12); n.connect(hp); hp.connect(hg); hg.connect(master); n.start(t + beat / 2); n.stop(t + beat / 2 + 0.08);
+    }
+    for (let k = 0; k < 2; k++) { const f = chords[bar][(b * 2 + k) % 3] * 2; tone('sine', f, t + k * beat / 2, beat * 0.45, style === 'story' ? 0.05 : 0.04); }
+  }
+  return master;
+}
+
+function vidDraw(ctx, W, H, t, tl, spec, o) {
+  const [c0, c1, c2] = VID_THEMES[o.theme] || VID_THEMES.aurora, u = Math.min(W, H * 0.8);
+  const a = t * 0.12;
+  const g = ctx.createLinearGradient(W / 2 - Math.cos(a) * W, H / 2 - Math.sin(a) * H, W / 2 + Math.cos(a) * W, H / 2 + Math.sin(a) * H);
+  g.addColorStop(0, c0); g.addColorStop(.55, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 14; i++) {   // schwebende Lichtpunkte
+    const sd = (i * 97 % 100) / 100, sd2 = (i * 53 % 100) / 100, r = u * (0.03 + sd * 0.07);
+    const x = ((sd2 * W + t * (12 + sd * 22) * (i % 2 ? 1 : -1)) % W + W) % W, y = ((sd * H - t * (8 + sd2 * 18)) % H + H) % H;
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.05 + sd2 * 0.09) + ')'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  let acc = 0, idx = 0; while (idx < tl.length - 1 && t >= acc + tl[idx].dur) { acc += tl[idx].dur; idx++; }
+  const sc = tl[idx], lt = t - acc, fadeIn = vidEase(lt / 0.55), fadeOut = Math.min(1, Math.max(0, (sc.dur - lt) / 0.4));
+  const alpha = Math.min(fadeIn, sc.last ? 1 : fadeOut), slide = (1 - fadeIn) * u * 0.08, pad = W * 0.09, maxW = W - pad * 2;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+  const wide = W > H, cx = wide ? W * 0.5 : W / 2;
+  const emSize = u * (sc.kind === 'scene' ? 0.24 : 0.2) * (1 + 0.05 * Math.sin(lt * 3));
+  const ey = H * (wide ? 0.26 : 0.27) + slide;
+  ctx.font = emSize + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(sc.emoji || '✨', cx, ey);
+  const tf = vidFit(ctx, sc.title || '', maxW, 3, u * (sc.kind === 'scene' ? 0.1 : 0.115), u * 0.05, '800');
+  const ty = ey + emSize * 0.78 + slide * 0.6; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = u * 0.02;
+  tf.lines.forEach((l, i) => ctx.fillText(l, cx, ty + i * tf.size * 1.15));
+  ctx.shadowBlur = 0;
+  if (sc.text) {
+    const bf = vidFit(ctx, sc.text, maxW, 5, u * 0.058, u * 0.038, '500'); const by = ty + tf.lines.length * tf.size * 1.15 + bf.size * 0.9 + slide * 0.4;
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; bf.lines.forEach((l, i) => ctx.fillText(l, cx, by + i * bf.size * 1.35));
+  }
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = '600 ' + u * 0.032 + 'px ' + VID_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('✦ Lumora KI', W / 2, H - u * 0.07);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, H - 8, W, 8); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(0, H - 8, W * Math.min(1, t / tl.total), 8);
+}
+
+async function makeVideo(form) {
+  const out = $('mkvidres'), btn = form.querySelector('button[type=submit]');
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { out.innerHTML = '<div class="mkwork">⚠️ ' + t('vidUnsupported') + '</div>'; return; }
+  // Audio-Kontext direkt beim Tippen anlegen (iPhone erlaubt Ton nur nach einer Berührung)
+  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) {}
+  out.innerHTML = '<div class="mkwork">⏳ ' + t('mkWorking') + '</div>'; btn.disabled = true;
+  try {
+    const r = await fetch('/api/video', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: $('mkvidp').value, style: $('mkvids').value, length: $('mkvidl').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { out.innerHTML = '<div class="mkwork">⚠️ ' + errText(j.detail) + '</div>'; btn.disabled = false; return; }
+    out.innerHTML = ''; closeModal();
+    await renderVideo(j, { format: $('mkvidf').value, theme: $('mkvidt').value, style: $('mkvids').value, length: $('mkvidl').value, ac, durScale: window.__VID_SCALE || 1 });
+  } catch (e) { out.innerHTML = '<div class="mkwork">⚠️ ' + t('connErr') + '</div>'; }
+  btn.disabled = false;
+}
+async function renderVideo(spec, o) {
+  const wide = o.format === 'wide', W = wide ? 1280 : 720, H = wide ? 720 : 1280;
+  const cv = $('vidcanvas'), pl = $('vidplayer'); cv.width = W; cv.height = H; cv.hidden = false; pl.hidden = true; pl.removeAttribute('src');
+  $('vidactions').hidden = true; $('vidshare').hidden = true; $('vidview').classList.add('open'); VID_ABORT = false;
+  const k = o.durScale || 1, per = ({ short: 4, medium: 5, long: 6 }[o.length] || 5) * k;
+  const tl = [{ kind: 'intro', title: spec.title, text: '', emoji: '✨', dur: 3 * k }, ...spec.scenes.map(s => ({ kind: 'scene', title: s.title, text: s.text, emoji: s.emoji, dur: per })),
+              { kind: 'outro', title: spec.outro || spec.title, text: location.host, emoji: '💫', dur: 4 * k, last: true }];
+  tl.total = tl.reduce((s, x) => s + x.dur, 0);
+  const ctx = cv.getContext('2d'); vidDraw(ctx, W, H, 0, tl, spec, o);
+  const stream = cv.captureStream(30);
+  let ac = o.ac;
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); }
+    await ac.resume();
+    const dest = ac.createMediaStreamDestination(); vidMusic(ac, dest, tl.total, o.style); dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+  } catch (e) { /* ohne Ton weiter */ }
+  const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const chunks = []; const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 3500000 } : {}); VID_REC = rec;
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(res => { rec.onstop = res; });
+  rec.start(500);
+  const start = performance.now(); let raf;
+  await new Promise(res => {
+    const frame = () => {
+      const el = (performance.now() - start) / 1000;
+      if (VID_ABORT) return res();
+      vidDraw(ctx, W, H, Math.min(el, tl.total), tl, spec, o);
+      $('vidprog').firstElementChild.style.width = Math.min(100, el / tl.total * 100) + '%';
+      $('vidstatus').textContent = '🔴 ' + t('vidRec') + ' ' + Math.min(Math.ceil(el), Math.ceil(tl.total)) + ' / ' + Math.ceil(tl.total) + ' s';
+      if (el >= tl.total + 0.3) return res();
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  });
+  cancelAnimationFrame(raf); try { rec.stop(); } catch (e) {} await done; try { ac.close(); } catch (e) {}
+  if (VID_ABORT) return;
+  const type = (rec.mimeType || mime || 'video/webm').split(';')[0], ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(chunks, { type }); const url = URL.createObjectURL(blob);
+  cv.hidden = true; pl.hidden = false; pl.src = url; pl.load();
+  $('vidstatus').textContent = '✓ ' + t('vidDone'); $('vidprog').firstElementChild.style.width = '100%';
+  $('vidactions').hidden = false; $('vidsave').textContent = '⬇ ' + t('vidSave');
+  const file = new File([blob], 'lumora-video.' + ext, { type });
+  $('vidsave').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'lumora-video.' + ext; document.body.appendChild(a); a.click(); a.remove(); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { $('vidshare').hidden = false; $('vidshare').textContent = '↗ ' + t('vidShare'); $('vidshare').onclick = () => navigator.share({ files: [file] }).catch(() => {}); }
+  window.__lastVideo = { size: blob.size, type, url };
+}
+$('mbody').addEventListener('click', e => { if (e.target.id === 'vidgetpro') openAccount(); });
+$('vidclose').onclick = () => { VID_ABORT = true; try { VID_REC && VID_REC.state !== 'inactive' && VID_REC.stop(); } catch (e) {} $('vidview').classList.remove('open'); const p = $('vidplayer'); p.pause(); };
 
 /* ---------- Chat exportieren (als Textdatei) ---------- */
 $('exportbtn').onclick = async () => {

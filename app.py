@@ -1055,6 +1055,74 @@ async def make_document(req: DocumentReq, user=Depends(current_user)):
         raise HTTPException(502, "document_failed")
 
 
+# ============================================================ Videos (Drehbuch per KI, das Video baut der Browser)
+class VideoReq(BaseModel):
+    topic: str
+    style: str = "explain"
+    length: str = "medium"
+
+
+VID_STYLES = {
+    "explain": "ein kurzes Erklärvideo, das das Thema einfach und anschaulich erklärt",
+    "ad": "ein kurzes, mitreißendes Werbevideo mit klaren Vorteilen und einem Aufruf am Ende",
+    "story": "eine kurze, schöne Geschichte oder ein Märchen in einzelnen Szenen",
+    "learn": "ein Lernvideo mit den wichtigsten Merksätzen zum Thema, leicht zu behalten",
+}
+VID_SCENES = {"short": 4, "medium": 6, "long": 10}
+
+
+def clean_video(data, n):
+    def s(v, m):
+        return " ".join(str(v or "").split())[:m]
+    scenes = []
+    for sc in (data.get("scenes") or [])[:n + 2]:
+        if not isinstance(sc, dict):
+            continue
+        item = {"title": s(sc.get("title"), 50), "text": s(sc.get("text"), 130), "emoji": s(sc.get("emoji"), 8)}
+        if item["title"] or item["text"]:
+            scenes.append(item)
+    if not scenes:
+        raise ValueError("keine Szenen")
+    return {"title": s(data.get("title"), 60) or "Video", "scenes": scenes, "outro": s(data.get("outro"), 80)}
+
+
+@app.post("/api/video")
+async def make_video_script(req: VideoReq, user=Depends(current_user)):
+    topic = " ".join(req.topic.split())[:400]
+    if len(topic) < 3:
+        raise HTTPException(400, "msg_empty")
+    style = VID_STYLES.get(req.style, VID_STYLES["explain"])
+    n = VID_SCENES.get(req.length, 6)
+    uid = user["id"]
+    with db() as con:
+        now = time.time()
+        pro = billing.is_pro(billing.get_profile(con, uid, now), now)
+        if not pro:  # Videos gibt es nur mit Pro (Admins zählen als Pro)
+            raise HTTPException(403, "pro_required")
+        age = get_age(con, uid)
+    prompt = (
+        f"Schreibe das Drehbuch für {style}. Thema bzw. Auftrag: {topic}\n"
+        f"Genau {n} Szenen. Jede Szene hat eine kurze Überschrift (höchstens 5 Wörter), einen Satz Text (höchstens 100 Zeichen) und ein passendes Emoji. "
+        "Schreibe in der Sprache des Auftrags. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Text davor oder danach, in diesem Format:\n"
+        '{"title": "Titel des Videos", "scenes": [{"title": "Überschrift", "text": "Ein Satz", "emoji": "🌍"}], "outro": "Schlusssatz oder Aufruf (kurz)"}'
+    )
+    usage, text = {}, ""
+    gen = generate_claude if pro else generate_gemini
+    try:
+        async for chunk in gen([{"role": "user", "content": prompt}], usage, None, age):
+            text += chunk
+    except UserError as e:
+        raise HTTPException(502, e.code)
+    if not pro:
+        with db() as con:
+            billing.add_tokens(con, uid, usage.get("tokens") or (len(prompt) + len(text)) // 3)
+    try:
+        return clean_video(presentation.parse_any(text), n)
+    except Exception as e:
+        print(f"Video-Fehler: {e}", file=sys.stderr)
+        raise HTTPException(502, "video_failed")
+
+
 # ============================================================ Abo
 async def in_db(fn, *args):
     """Führt fn(con, *args) mit einer Datenbankverbindung in einem Thread aus."""
