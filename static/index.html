@@ -854,6 +854,46 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   }
   @media (max-width:380px) { .logo { display:none; } #planbtn { max-width:96px; overflow:hidden; text-overflow:ellipsis; } }
 </style>
+<style id="tiny-css">
+  /* Cookie-Banner: nie höher als der Bildschirm, scrollbar, Knöpfe oben */
+  .ccbox { box-sizing:border-box; max-height:100vh; max-height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #consent, .agegate { overflow:hidden; }
+  .ccbtns-top { margin:0 0 14px; }
+  .ccbtns-top .primary { order:0; } .ccbtns-top .ghost { order:1; }
+  @media (max-width: 480px), (max-height: 520px) {
+    #consent, .agegate { padding:6px; }
+    .ccbox { max-height:calc(100vh - 12px); max-height:calc(100dvh - 12px); padding:16px 14px; border-radius:20px; }
+    .ccbtns { flex-direction:column; align-items:stretch; }
+    .ccbtns button { width:100%; box-sizing:border-box; min-height:44px; }
+    .ccbox .orb { width:44px; height:44px; } .ccbox h2 { font-size:19px; } .ccbox p { font-size:14px; }
+  }
+  /* Sehr kleine Bildschirme (z. B. Apple Watch) */
+  @media (max-width: 240px) {
+    html, body { overflow-x:hidden; } body { font-size:13px; }
+    #side, #sidetoggle, #menu, #themewrap, #langwrap, #lbbtn, #planbtn, #uname, #tobottom, #who > *:not(#setbtn) { display:none !important; }
+    #setbtn { display:none !important; }
+    header { padding:6px 8px; padding-top:calc(6px + env(safe-area-inset-top)); gap:6px; }
+    header { justify-content:center; } header .logo { display:flex !important; gap:6px; } header .logo svg { width:20px; height:20px; } header .logo b { display:inline !important; font-size:15px; }
+    #auth { width:100%; box-sizing:border-box; padding:14px 10px; gap:8px; border-radius:16px; margin:0; }
+    #auth h2 { font-size:17px; margin:0; } #auth p { font-size:12px; margin:0; } #auth .orb { width:32px; height:32px; } #auth .orb svg { width:18px; height:18px; }
+    #auth input { font-size:16px; padding:10px; min-height:44px; box-sizing:border-box; width:100%; }
+    #auth button, #auth .primary { min-height:44px; font-size:14px; width:100%; box-sizing:border-box; }
+    #auth .legal { font-size:10px; }
+    #chat { padding:8px 6px; } .hint { display:none !important; }
+    .msg { font-size:14px; padding:8px 10px; border-radius:14px; max-width:100%; } .row .av { display:none; } .row { gap:4px; padding:3px 0; }
+    .msg pre, .code { font-size:11px; } .msg img { max-width:100%; } .msg .acts { display:none; }
+    #status { display:none !important; } #thumbs { padding:4px 6px 0; }
+    #col, #form, #form .box { width:100%; max-width:100%; box-sizing:border-box; min-width:0; }
+    #form .box { overflow:hidden; }
+    #form { padding:6px; padding-bottom:calc(6px + env(safe-area-inset-bottom)); }
+    #form .box { padding:6px 6px 6px 10px; gap:6px; border-radius:20px; flex-wrap:nowrap; }
+    #form .box > button:not(#send), #form .box > .icons { display:none !important; }
+    #input { font-size:16px; min-height:44px; padding:10px 0; box-sizing:border-box; min-width:0; width:0; flex:1 1 0; }
+    #send, #form .box > #send { width:44px; height:44px; flex:0 0 44px; order:0; }
+    .sheet { width:100%; max-width:100%; border-radius:16px; padding:14px 10px; box-sizing:border-box; }
+    #toast { font-size:12px; max-width:94vw; }
+  }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgwarp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -921,10 +961,10 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 
 <div id="modal" class="modal"><div class="sheet"><button id="mclose" class="x" type="button" aria-label="Schließen">✕</button><div id="mbody"></div></div></div>
 <div id="consent" role="dialog" aria-modal="true" aria-labelledby="cctitle"><div class="ccbox">
+  <div class="ccbtns ccbtns-top"><button id="ccyes" class="primary" type="button"></button><button id="ccno" class="ghost" type="button"></button></div>
   <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
   <h2 id="cctitle"></h2><p id="cctext"></p><p id="ccwarn" class="ccwarn"></p>
 <div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a> · <a href="/agb" target="_blank" rel="noopener">AGB</a></div>
-  <div class="ccbtns"><button id="ccno" class="ghost" type="button"></button><button id="ccyes" class="primary" type="button"></button></div>
 </div></div>
 <div id="voice" data-s="idle"><button id="vclose" type="button" aria-label="Schließen">✕</button><button id="vorb" type="button" aria-label="Antippen"></button><div id="vstatus"></div><div id="vtext"></div><div id="vhint"></div></div>
 <div id="prevview"><div id="prevbar"><span id="prevtitle"></span><span style="flex:1"></span><button id="prevclose" type="button">✕</button></div><iframe id="prevframe" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer"></iframe></div>
