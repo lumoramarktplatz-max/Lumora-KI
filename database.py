@@ -134,6 +134,8 @@ SCHEMA = [
     "CREATE INDEX IF NOT EXISTS idx_memories_user ON memories(user_id, id)",
     # Geteilte Chats (nur Lesezugriff per Link, jederzeit widerrufbar)
     "CREATE TABLE IF NOT EXISTS shares (token TEXT PRIMARY KEY, chat_id INTEGER NOT NULL, user_id INTEGER NOT NULL, created REAL NOT NULL)",
+    # Geburtstag (Tag und Monat) für das Geburtstagsgeschenk; gift_year = Jahr des zuletzt abgeholten Geschenks
+    "CREATE TABLE IF NOT EXISTS birthdays (user_id INTEGER NOT NULL PRIMARY KEY, month INTEGER NOT NULL, day INTEGER NOT NULL, gift_year INTEGER NOT NULL DEFAULT 0)",
     # Geburtsjahr (für altersgerechte Antworten)
     "CREATE TABLE IF NOT EXISTS user_age (user_id INTEGER NOT NULL PRIMARY KEY, birth_year INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS pro_stats (user_id INTEGER NOT NULL PRIMARY KEY, "

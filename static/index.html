@@ -529,6 +529,20 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 
 
 
+
+  /* ===================== GEBURTSTAGSBRIEF ===================== */
+  #bdayview { position:fixed; inset:0; z-index:985; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(8,10,28,.7); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); overflow-y:auto; }
+  #bdayview.open { display:flex; }
+  .letter { width:min(440px,100%); box-sizing:border-box; text-align:center; padding:30px 24px 26px; border-radius:24px; color:#2b2140; background:linear-gradient(160deg,#fff8ec,#ffe7f1 55%,#efe6ff); box-shadow:0 30px 90px rgba(0,0,0,.5); border:2px solid #fff; animation:letterIn .7s cubic-bezier(.2,.9,.3,1.2) both; position:relative; }
+  @keyframes letterIn { from { opacity:0; transform:translateY(40px) scale(.9) rotate(-2deg); } to { opacity:1; transform:none; } }
+  .letter .cake { font-size:64px; line-height:1; animation:bob 2s ease-in-out infinite; display:block; margin-bottom:6px; }
+  @keyframes bob { 50% { transform:translateY(-8px) rotate(4deg); } }
+  .letter h2 { margin:6px 0 8px; font-size:24px; letter-spacing:-.02em; color:#4b2a86; }
+  .letter p { margin:8px 0; line-height:1.55; font-size:16px; } .letter .gm { font-style:italic; color:#7a3c8f; }
+  .letter .gift { display:inline-block; margin:12px 0 4px; padding:10px 20px; border-radius:16px; background:#fff; box-shadow:0 4px 18px rgba(130,70,200,.25); font-weight:800; font-size:19px; color:#5b2fb0; }
+  .letter button { margin-top:16px; width:100%; min-height:46px; border:0; border-radius:16px; font:inherit; font-weight:800; font-size:16px; color:#fff; cursor:pointer; background:linear-gradient(135deg,#ff6aa2,#8b5cf6); box-shadow:0 8px 24px rgba(139,92,246,.45); }
+  .letter .later { background:transparent; color:#7a6a99; box-shadow:none; font-weight:600; min-height:36px; margin-top:6px; }
+
   /* ===================== DATEIEN, RECHERCHE, TEILEN, VORSCHAU ===================== */
   #thumbs .dc { display:flex; align-items:center; gap:6px; max-width:210px; padding:0 8px 0 10px; height:34px; align-self:center; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:13px; }
   #thumbs .dc span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -923,7 +937,8 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
   <p id="asub">Melde dich an, um mit Lumora zu chatten.</p>
   <input id="user" placeholder="Benutzername" autocomplete="username" required>
   <input id="pass" type="password" placeholder="Passwort (min. 8 Zeichen)" autocomplete="current-password" required>
-  <input id="byear" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Geburtsjahr" autocomplete="off" style="display:none">
+  <label id="bylabel" for="byear" style="display:none;font-size:12px;color:var(--muted);margin-bottom:-6px"></label>
+  <input id="byear" type="date" min="1900-01-01" autocomplete="bday" style="display:none">
   <div id="err"></div>
   <button id="abtn" class="primary">Anmelden</button>
   <button id="toggle" type="button" class="link">Noch kein Konto? Registrieren</button>
@@ -967,13 +982,15 @@ try{var p=localStorage.getItem('lumora-theme')||'auto';document.documentElement.
 <div class="legal"><a href="/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a> · <a href="/agb" target="_blank" rel="noopener">AGB</a></div>
 </div></div>
 <div id="voice" data-s="idle"><button id="vclose" type="button" aria-label="Schließen">✕</button><button id="vorb" type="button" aria-label="Antippen"></button><div id="vstatus"></div><div id="vtext"></div><div id="vhint"></div></div>
+<div id="bdayview"><div class="letter" id="bdayletter"></div></div>
 <div id="prevview"><div id="prevbar"><span id="prevtitle"></span><span style="flex:1"></span><button id="prevclose" type="button">✕</button></div><iframe id="prevframe" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer"></iframe></div>
 <div id="vidview"><div id="vidbar"><span id="vidstatus"></span><span style="flex:1"></span><button id="vidclose" type="button">✕</button></div><div id="vidprog"><i></i></div><div id="vidstage"><canvas id="vidcanvas"></canvas><video id="vidplayer" controls playsinline hidden></video></div><div id="vidactions" hidden><button id="vidsave" type="button"></button><button id="vidshare" class="sec" type="button" hidden></button></div></div>
 <div id="wsview"><div id="wsbar"><button id="wsprint" type="button"></button><label id="wssolbox"><input type="checkbox" id="wssol" checked><span id="wssoltxt"></span></label><button class="sec" id="wsclose" type="button"></button></div><div id="wspaper"></div><div class="wspaper2" id="wspaper2"></div></div>
 <div id="agegate" class="agegate"><form class="ccbox" id="ageform">
   <div class="orb"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div>
   <h2 id="agetitle"></h2><p id="agetext"></p>
-  <input id="agein" type="number" inputmode="numeric" min="1900" max="2100" required style="width:100%;margin-bottom:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--text);font:inherit;text-align:center">
+  <label for="agein" id="agelabel" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px"></label>
+  <input id="agein" type="date" min="1900-01-01" required style="width:100%;margin-bottom:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--inp);color:var(--text);font:inherit;text-align:center">
   <p id="ageerr" class="ccwarn" style="display:block;min-height:1.2em"></p>
   <div class="ccbtns"><button class="primary" type="submit" id="agesave"></button></div>
 </form></div>
@@ -1016,6 +1033,7 @@ Object.assign(I18N.de, {
   shareBtn:'Chat teilen', shareTitle:'Chat teilen', shareIntro:'Jeder mit diesem Link kann diesen Chat lesen, aber nichts schreiben. Spätere Nachrichten erscheinen dort auch. Du kannst das Teilen jederzeit beenden.', shareCopy:'Link kopieren', shareCopied:'Link kopiert', shareSend:'Senden', shareStop:'Teilen beenden', shareStopped:'Teilen beendet', shareNone:'Öffne zuerst einen Chat.',
   editSec:'Bild bearbeiten', editPick:'Wähle zuerst ein Foto aus.', editPh:'Was soll geändert werden? z. B. „Mache den Himmel blau“ oder „Entferne den Hintergrund“', editBtn:'Bild bearbeiten',
   prevBtn:'Vorschau', prevTitle:'Vorschau (läuft sicher in einem geschützten Fenster)',
+  bdayLabel:'Geburtsdatum – zum Geburtstag schenken wir dir Pro 🎁', bdayTitle:'Alles Gute zum Geburtstag, {name}!', bdayText:'Zu deinem Ehrentag schenkt dir Lumora Pro – ganz gratis. Danke, dass du dabei bist!', bdayMonths:'Monate: {n}', bdayBtn:'Geschenk annehmen', bdayLater:'Später', bdayToast:'Alles Gute zum Geburtstag! 🎂', bdayDone:'Viel Spaß mit Pro bis {date}!', bdaySec:'Geburtstag', bdayHint:'Zu deinem Geburtstag schenken wir dir Pro (Monate: {n}). Du kannst den Tag nur einmal eintragen. Das Jahr muss zu deinem Geburtsjahr passen.', bdaySave:'Speichern', bdayKnown:'Geburtstag ist eingetragen', e_bday_bad:'Bitte gib ein gültiges Datum an.', e_bday_set:'Dein Geburtstag ist schon eingetragen.', e_bday_mismatch:'Das Jahr passt nicht zu deinem eingetragenen Geburtsjahr.', e_bday_none:'Im Moment gibt es kein Geschenk für dich.',
   plainDesigns:'Schlicht & normal', talk:'Gespräch', talkListening:'Ich höre zu…', talkThinking:'Ich denke nach…', talkSpeaking:'Lumora spricht…', talkHint:'Tippe auf den Kreis, um zu unterbrechen. ✕ beendet das Gespräch.', talkNoVoice:'Dein Browser kann nicht sprechen oder zuhören. Probiere Chrome, Edge oder Safari.', talkErr:'Das hat nicht geklappt. Tippe auf den Kreis, um es noch einmal zu versuchen.', talkNoMic:'Kein Zugriff auf das Mikrofon. Erlaube es in den Browser-Einstellungen.', talkIdle:'Tippe zum Sprechen',
   tp1:'Erkläre mir {…} einfach, als wäre ich 10.', tp2:'Fasse diesen Text kurz zusammen:\n\n', tp3:'Hilf mir, eine E-Mail zu schreiben an: ', tp4:'Übersetze ins Englische:\n\n', tp5:'Gib mir 5 Ideen für ', tp6:'Erkläre mir diesen Code Schritt für Schritt:\n\n', tp7:'Korrigiere meinen Text (Rechtschreibung und Stil):\n\n', tp8:'Mache mir einen Lernplan für ',
 });
@@ -1052,6 +1070,7 @@ Object.assign(I18N.en, {
   shareBtn:'Share chat', shareTitle:'Share chat', shareIntro:'Anyone with this link can read this chat but cannot write. Later messages appear there too. You can stop sharing at any time.', shareCopy:'Copy link', shareCopied:'Link copied', shareSend:'Send', shareStop:'Stop sharing', shareStopped:'Sharing stopped', shareNone:'Open a chat first.',
   editSec:'Edit image', editPick:'Choose a photo first.', editPh:'What should change? e.g. "Make the sky blue" or "Remove the background"', editBtn:'Edit image',
   prevBtn:'Preview', prevTitle:'Preview (runs safely in a protected window)',
+  bdayLabel:'Date of birth – we give you Pro on your birthday 🎁', bdayTitle:'Happy birthday, {name}!', bdayText:'For your special day Lumora gives you Pro – completely free. Thank you for being here!', bdayMonths:'Months: {n}', bdayBtn:'Accept gift', bdayLater:'Later', bdayToast:'Happy birthday! 🎂', bdayDone:'Enjoy Pro until {date}!', bdaySec:'Birthday', bdayHint:'On your birthday we give you Pro (months: {n}). You can enter the date only once. The year must match your year of birth.', bdaySave:'Save', bdayKnown:'Birthday is saved', e_bday_bad:'Please enter a valid date.', e_bday_set:'Your birthday is already saved.', e_bday_mismatch:'The year does not match your saved year of birth.', e_bday_none:'There is no gift for you right now.',
   plainDesigns:'Plain & simple', talk:'Conversation', talkListening:'Listening…', talkThinking:'Thinking…', talkSpeaking:'Lumora is speaking…', talkHint:'Tap the circle to interrupt. ✕ ends the conversation.', talkNoVoice:'Your browser cannot speak or listen. Try Chrome, Edge or Safari.', talkErr:'That did not work. Tap the circle to try again.', talkNoMic:'No access to the microphone. Allow it in your browser settings.', talkIdle:'Tap to speak',
   tp1:'Explain {…} simply, as if I were 10.', tp2:'Summarise this text briefly:\n\n', tp3:'Help me write an email to: ', tp4:'Translate into German:\n\n', tp5:'Give me 5 ideas for ', tp6:'Explain this code step by step:\n\n', tp7:'Correct my text (spelling and style):\n\n', tp8:'Make me a study plan for ',
 });
@@ -1419,14 +1438,14 @@ function setMode(reg) {
   $('toggle').textContent = reg ? t('toLogin') : t('toRegister');
   $('pass').autocomplete = reg ? 'new-password' : 'current-password';
   $('err').textContent = '';
-  $('byear').style.display = reg ? '' : 'none'; $('byear').required = reg; $('byear').placeholder = t('ageYear');
+  $('byear').style.display = reg ? '' : 'none'; $('byear').required = reg; $('bylabel').style.display = reg ? '' : 'none'; $('bylabel').textContent = '🎂 ' + t('bdayLabel'); $('byear').max = new Date().toISOString().slice(0, 10);
 }
 $('toggle').onclick = () => setMode(!registering);
 $('auth').addEventListener('submit', async e => {
   e.preventDefault();
   const res = await fetch(registering ? '/api/register' : '/api/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(registering ? { username: $('user').value, password: $('pass').value, birth_year: parseInt($('byear').value, 10) || null } : { username: $('user').value, password: $('pass').value }),
+    body: JSON.stringify(registering ? { username: $('user').value, password: $('pass').value, birth_date: $('byear').value || null } : { username: $('user').value, password: $('pass').value }),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) { $('err').textContent = errText(j.detail); return; }
@@ -1755,6 +1774,10 @@ function renderSettings() {
     '<div class="setrow"><div>🎨 ' + t('accent') + '<small>' + t('accentHint') + '</small></div><div class="colrow"><input type="color" id="accentin" value="' + (PREFS.accent || '#8b5cf6') + '"><button class="btn" id="accentreset" type="button" style="padding:6px 10px">' + t('resetSet') + '</button></div></div>' +
     '<div class="setrow"><div>' + t('pattern') + '</div>' + seg('pat', [['dots', t('pat_dots')], ['grid', t('pat_grid')], ['none', t('pat_none')]], PREFS.pat) + '</div>' +
     '<div class="setrow"><div>' + t('compact') + '<small>' + t('compactHint') + '</small></div>' + sw('compact', PREFS.compact === '1') + '</div>' +
+    '<h3 class="sech">🎂 ' + t('bdaySec') + '</h3>' +
+    (acct && acct.bday && acct.bday.on ? '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 8px">' + t('bdayHint', { n: acct.bday.months }) + '</p>' : '') +
+    (acct && acct.bday && acct.bday.known ? '<div class="setrow"><div>✓ ' + t('bdayKnown') + '</div></div>' :
+      '<form id="bdayform" class="sharebox"><input id="bdayin" type="date" min="1900-01-01" max="' + new Date().toISOString().slice(0, 10) + '" required><button class="btn" type="submit">' + t('bdaySave') + '</button></form>') +
     '<h3 class="sech">🧠 ' + t('memSec') + '</h3>' +
     '<div class="setrow"><div>' + t('memOn') + '<small>' + t('memHint') + '</small></div>' + sw('mem', PREFS.mem !== '0') + '</div>' +
     '<form id="memform" class="sharebox"><input id="memin" maxlength="200" placeholder="' + t('memPh').replace(/"/g, '&quot;') + '"><button class="btn" type="submit">+ ' + t('memAdd') + '</button></form>' +
@@ -2181,6 +2204,31 @@ $('mbody').addEventListener('click', async e => {
   if (d) { if (!confirm('Vorschlag löschen?')) return; await fetch('/api/admin/suggestions/' + d.dataset.sugdel, { method: 'DELETE' }); openAdminSug(); }
 });
 
+/* ---------- Geburtstagsgeschenk ---------- */
+let BDAY_SHOWN = false;
+function showBirthdayLetter() {
+  if (BDAY_SHOWN || !acct || !acct.bday || !acct.bday.due) return; BDAY_SHOWN = true;
+  const b = acct.bday, L = $('bdayletter');
+  L.innerHTML = '<span class="cake">🎂</span><h2></h2><p></p>' + (b.message ? '<p class="gm"></p>' : '') +
+    '<div class="gift">🎁 ' + t('bdayMonths', { n: b.months }) + ' · Pro</div><button type="button" id="bdayclaim"></button><button type="button" class="later" id="bdaylater"></button>';
+  L.querySelector('h2').textContent = t('bdayTitle', { name: acct.username });
+  L.querySelector('p').textContent = t('bdayText');
+  if (b.message) L.querySelector('.gm').textContent = '„' + b.message + '“';
+  $('bdayclaim').textContent = '🎁 ' + t('bdayBtn'); $('bdaylater').textContent = t('bdayLater');
+  $('bdayview').classList.add('open');
+  playReward({ items: '🎂, 🎉, 🎈, 🎁, ✨', count: 60, seconds: 6, message: t('bdayToast') });
+}
+$('bdayview').addEventListener('click', async e => {
+  if (e.target.id === 'bdaylater') { $('bdayview').classList.remove('open'); return; }
+  if (e.target.id !== 'bdayclaim') return;
+  e.target.disabled = true;
+  const r = await api('/api/birthday/claim', { method: 'POST' }); const j = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(errText(j.detail)); $('bdayview').classList.remove('open'); return; }
+  $('bdayview').classList.remove('open');
+  playReward({ items: '🎉, 🎊, 🎁, 🎂, ⭐, Pro', count: 90, seconds: 7, message: t('bdayDone', { date: dateStr(j.pro_until) }) });
+  refreshMe();
+});
+
 /* ---------- Tiefe Recherche (Pro) ---------- */
 $('research').onclick = () => {
   if (!(acct && acct.plan === 'pro')) { toast(t('resProOnly')); return; }
@@ -2213,6 +2261,13 @@ async function renderMemories() {
   });
 }
 $('mbody').addEventListener('submit', async e => {
+  if (e.target.id === 'bdayform') {
+    e.preventDefault();
+    const r = await api('/api/account/birthday', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: $('bdayin').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(errText(j.detail)); return; }
+    await refreshMe(); renderSettings(); toast('🎂 ' + t('bdayKnown')); return;
+  }
   if (e.target.id !== 'memform') return; e.preventDefault();
   const i = $('memin'), v = i.value.trim(); if (v.length < 3) return;
   const r = await api('/api/memories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: v }) });
@@ -2436,6 +2491,7 @@ async function refreshMe() {
   try { acct = await (await api('/api/me')).json(); } catch (e) { return; }
   renderMe();
   if (acct.age_known === false) askAge();
+  else showBirthdayLetter();
   if ($('modal').classList.contains('open') && $('modal').dataset.view === 'account') renderAccount();
   pollSupport();
 }
@@ -2753,6 +2809,11 @@ async function openAdmin() {
     '<div class="row2"><span>Wie viele</span><input id="rw_count" type="number" min="10" max="200" value="' + j.reward.count + '" style="max-width:90px"><span>Sekunden</span><input id="rw_secs" type="number" min="2" max="15" value="' + j.reward.seconds + '" style="max-width:80px"></div>' +
     '<div class="row2"><input id="rw_msg" maxlength="80" placeholder="Nachricht oben (leer = Danke für Pro! 🎉)" value="' + escA(j.reward.message) + '"></div>' +
     '<div class="row2"><button class="btn" data-a="rwpreview" type="button">▶ Vorschau</button><button class="primary" data-a="rwsave" type="button">Speichern</button></div></div>' +
+    '<h3>🎂 Geburtstagsgeschenk</h3><div class="card"><p class="muted">Wer seinen Geburtstag eingetragen hat, bekommt am Geburtstag (und 6 Tage danach) einen Geburtstagsbrief und Pro gratis. Einmal pro Jahr. Admins und Nutzer mit laufendem bezahltem Stripe-Abo bekommen kein Geschenk. Ein neues Konto muss erst die Mindest-Kontodauer erreichen, damit niemand mit einem Fantasie-Datum sofort Pro holt.</p>' +
+    '<label class="chk"><input type="checkbox" id="bd_on"' + (j.bday.on ? ' checked' : '') + '> Geburtstagsgeschenk einschalten</label>' +
+    '<div class="row2"><span>Gratis-Monate</span><input id="bd_months" type="number" min="1" max="12" value="' + j.bday.months + '" style="max-width:80px"><span>Mindest-Kontodauer (Tage)</span><input id="bd_min" type="number" min="0" max="365" value="' + j.bday.min_days + '" style="max-width:90px"></div>' +
+    '<div class="row2"><input id="bd_msg" maxlength="200" placeholder="Eigene Nachricht im Brief (optional)" value="' + escA(j.bday.message) + '"></div>' +
+    '<div class="row2"><button class="primary" data-a="bdsave" type="button">Speichern</button></div></div>' +
     '<h3>Preis</h3><div class="row2"><input id="aprice" type="number" min="0.5" step="0.5" value="' + (s.price_cents / 100) + '"> <span>' + esc(s.currency) + ' / Monat</span>' +
     '<button class="primary" data-a="price">Speichern</button></div>' +
     '<p class="muted">Bei einer Preisänderung enden alle laufenden Abos automatisch zum Ende des bezahlten Monats. Danach kann man zum neuen Preis wieder abonnieren.</p>' +
@@ -2856,6 +2917,7 @@ $('mbody').addEventListener('click', async e => {
   else if (a === 'lbtoggle') { j = await adminPost('/api/admin/leaderboard', { on: b.dataset.on === '1' }); if (j) toast(j.on ? '✓ Rangliste eingeschaltet' : '✓ Rangliste ausgeschaltet'); }
   else if (a === 'rwpreview') { playReward({ items: $('rw_items').value, count: parseInt($('rw_count').value, 10), seconds: parseInt($('rw_secs').value, 10), message: $('rw_msg').value }); return; }
   else if (a === 'rwsave') { j = await adminPost('/api/admin/reward-config', { on: $('rw_on').checked, items: $('rw_items').value, count: parseInt($('rw_count').value, 10), seconds: parseInt($('rw_secs').value, 10), message: $('rw_msg').value }); if (j) toast('✓ Belohnung gespeichert'); }
+  else if (a === 'bdsave') { j = await adminPost('/api/admin/bday-config', { on: $('bd_on').checked, months: parseInt($('bd_months').value, 10), min_days: parseInt($('bd_min').value, 10), message: $('bd_msg').value }); if (j) toast('✓ Geburtstagsgeschenk gespeichert'); }
   else if (a === 'rwuser') { openRewardFor(id, b.dataset.name || ''); return; }
   else if (a === 'rwupreview') { playReward({ items: $('ru_items').value, count: parseInt($('ru_count').value, 10), seconds: parseInt($('ru_secs').value, 10), message: $('ru_msg').value }); return; }
   else if (a === 'rwusend') {
@@ -2884,14 +2946,14 @@ $('mbody').addEventListener('click', async e => {
 /* ---------- Alter nachfragen (Konten ohne Geburtsjahr) ---------- */
 function askAge() {
   if ($('agegate').classList.contains('open')) return;
-  $('agetitle').textContent = t('ageTitle'); $('agetext').textContent = t('ageText'); $('agein').placeholder = t('ageYear'); $('agesave').textContent = t('ageSave');
+  $('agetitle').textContent = t('ageTitle'); $('agetext').textContent = t('ageText'); $('agelabel').textContent = '🎂 ' + t('bdayLabel'); $('agein').max = new Date().toISOString().slice(0, 10); $('agesave').textContent = t('ageSave');
   $('agegate').classList.add('open');
 }
 $('ageform').addEventListener('submit', async e => {
   e.preventDefault();
-  const r = await fetch('/api/account/age', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth_year: parseInt($('agein').value, 10) }) });
+  const r = await fetch('/api/account/birthday', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: $('agein').value }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok && j.detail !== 'age_set') { $('ageerr').textContent = errText(j.detail); if (j.detail === 'age_too_young') { await fetch('/api/logout', { method: 'POST' }); setTimeout(() => location.reload(), 2500); } return; }
+  if (!r.ok && j.detail !== 'age_set' && j.detail !== 'bday_set') { $('ageerr').textContent = errText(j.detail); if (j.detail === 'age_too_young') { await fetch('/api/logout', { method: 'POST' }); setTimeout(() => location.reload(), 2500); } return; }
   $('agegate').classList.remove('open'); acct.age_known = true;
 });
 

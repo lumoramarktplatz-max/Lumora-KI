@@ -487,6 +487,21 @@ class Credentials(BaseModel):
 
 class RegisterCredentials(Credentials):
     birth_year: int | None = None
+    birth_date: str | None = None  # "JJJJ-MM-TT" (für das Geburtstagsgeschenk)
+
+
+class BirthdayReq(BaseModel):
+    date: str
+
+
+def parse_birthdate(s):
+    """Prüft "JJJJ-MM-TT" und gibt (Jahr, Monat, Tag) zurück."""
+    try:
+        d = datetime.strptime((s or "").strip(), "%Y-%m-%d")
+    except ValueError:
+        raise HTTPException(400, "bday_bad")
+    check_birth_year(d.year)
+    return d.year, d.month, d.day
 
 
 class AgeReq(BaseModel):
@@ -511,6 +526,10 @@ def require_consent(request: Request):
 @app.post("/api/register")
 def register(creds: RegisterCredentials, response: Response, request: Request):
     require_consent(request)
+    bd = None
+    if creds.birth_date:
+        bd = parse_birthdate(creds.birth_date)
+        creds.birth_year = bd[0]
     check_birth_year(creds.birth_year)
     if not USERNAME_RE.match(creds.username):
         raise HTTPException(400, "bad_username")
@@ -524,6 +543,8 @@ def register(creds: RegisterCredentials, response: Response, request: Request):
                 (creds.username, salt, hash_pw(creds.password, salt), time.time()),
             )
             con.execute("INSERT INTO user_age (user_id, birth_year) VALUES (?, ?)", (user_id, creds.birth_year))
+            if bd:
+                con.execute("INSERT INTO birthdays (user_id, month, day) VALUES (?, ?, ?)", (user_id, bd[1], bd[2]))
     except UNIQUE_ERRORS:
         raise HTTPException(409, "name_taken")
     start_session(response, user_id)
@@ -580,7 +601,42 @@ def me(user=Depends(current_user)):
         info = billing.account_info(con, user)
         age = get_age(con, user["id"])
     info["age_known"] = age is not None
+    with db() as con:
+        cfg = billing.get_bday_cfg(con)
+        known = con.execute("SELECT 1 FROM birthdays WHERE user_id = ?", (user["id"],)).fetchone() is not None
+        due = billing.bday_due(con, user["id"])
+    info["bday"] = {"on": bool(cfg["on"]), "months": int(cfg["months"]), "known": known, "due": due is not None,
+                    "message": cfg["message"] if due else ""}
     return info
+
+
+@app.post("/api/account/birthday")
+def set_birthday(req: BirthdayReq, user=Depends(current_user)):
+    """Geburtstag eintragen (einmalig). Das Jahr muss zum gespeicherten Geburtsjahr passen."""
+    y, m, d = parse_birthdate(req.date)
+    with db() as con:
+        if con.execute("SELECT 1 FROM birthdays WHERE user_id = ?", (user["id"],)).fetchone():
+            raise HTTPException(400, "bday_set")
+        row = con.execute("SELECT birth_year FROM user_age WHERE user_id = ?", (user["id"],)).fetchone()
+        if row and row["birth_year"] != y:
+            raise HTTPException(400, "bday_mismatch")
+        if not row:
+            con.execute("INSERT INTO user_age (user_id, birth_year) VALUES (?, ?)", (user["id"], y))
+        con.execute("INSERT INTO birthdays (user_id, month, day) VALUES (?, ?, ?)", (user["id"], m, d))
+    return {"ok": True}
+
+
+@app.post("/api/birthday/claim")
+def claim_birthday(user=Depends(current_user)):
+    with db() as con:
+        due = billing.bday_due(con, user["id"])
+        if not due:
+            raise HTTPException(400, "bday_none")
+        months, year = due
+        billing.grant_days(con, user["id"], months * 30)
+        con.execute("UPDATE birthdays SET gift_year = ? WHERE user_id = ?", (year, user["id"]))
+        p = billing.get_profile(con, user["id"])
+    return {"months": months, "pro_until": p["pro_until"]}
 
 
 @app.post("/api/account/age")
@@ -1718,7 +1774,8 @@ def admin_overview(admin=Depends(require_admin)):
         users.append(d)
     with db() as con:
         reward = billing.get_reward_cfg(con)
-    return {"settings": s, "promos": promos, "users": users, "payments": billing.payments_mode(), "reward": reward,
+        bday = billing.get_bday_cfg(con)
+    return {"settings": s, "promos": promos, "users": users, "payments": billing.payments_mode(), "reward": reward, "bday": bday,
             "db": {"persistent": PG or not ON_RENDER, "postgres": PG}}
 
 
@@ -1834,6 +1891,27 @@ def check_reward(items: str, count: int, seconds: int, message: str) -> dict:
     if len(message) > 80:
         raise HTTPException(400, "Die Nachricht darf höchstens 80 Zeichen lang sein.")
     return {"items": ", ".join(toks), "count": count, "seconds": seconds, "message": message.strip()}
+
+
+class BdayCfgReq(BaseModel):
+    on: bool
+    months: int
+    min_days: int
+    message: str = ""
+
+
+@app.post("/api/admin/bday-config")
+def admin_bday_config(req: BdayCfgReq, admin=Depends(require_admin)):
+    if not 1 <= req.months <= 12:
+        raise HTTPException(400, "Die Monate müssen zwischen 1 und 12 liegen.")
+    if not 0 <= req.min_days <= 365:
+        raise HTTPException(400, "Die Mindest-Kontodauer muss zwischen 0 und 365 Tagen liegen.")
+    if len(req.message) > 200:
+        raise HTTPException(400, "Die Nachricht darf höchstens 200 Zeichen lang sein.")
+    cfg = {"on": req.on, "months": req.months, "min_days": req.min_days, "message": req.message.strip()}
+    with db() as con:
+        billing.set_bday_cfg(con, cfg)
+    return {"ok": True, "bday": cfg}
 
 
 @app.post("/api/admin/reward-config")
@@ -1986,7 +2064,7 @@ def wipe_user(con, uid: int):
     con.execute("DELETE FROM chat_pins WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     con.execute("DELETE FROM messages WHERE chat_id IN (SELECT id FROM chats WHERE user_id = ?)", (uid,))
     for table in ("chats", "sessions", "profiles", "token_usage", "support_messages",
-                  "reward_custom", "pro_stats", "bans", "user_age", "image_usage", "suggestions", "memories", "shares"):
+                  "reward_custom", "pro_stats", "bans", "user_age", "image_usage", "suggestions", "memories", "shares", "birthdays"):
         con.execute(f"DELETE FROM {table} WHERE user_id = ?", (uid,))
     con.execute("DELETE FROM users WHERE id = ?", (uid,))
     return sub

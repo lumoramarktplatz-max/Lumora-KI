@@ -4,7 +4,7 @@ import hmac
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import httpx
 
@@ -178,6 +178,54 @@ def get_reward_cfg(con) -> dict:
 
 def set_reward_cfg(con, cfg: dict):
     set_setting(con, "reward_cfg", json.dumps({k: cfg[k] for k in REWARD_DEFAULT}, ensure_ascii=False))
+
+
+BDAY_DEFAULT = {"on": True, "months": 2, "min_days": 7, "message": ""}
+
+
+def get_bday_cfg(con) -> dict:
+    cfg = dict(BDAY_DEFAULT)
+    r = con.execute("SELECT value FROM settings WHERE name = 'bday_cfg'").fetchone()
+    if r:
+        try:
+            cfg.update({k: v for k, v in json.loads(r["value"]).items() if k in cfg})
+        except Exception:
+            pass
+    return cfg
+
+
+def set_bday_cfg(con, cfg: dict):
+    set_setting(con, "bday_cfg", json.dumps({k: cfg[k] for k in BDAY_DEFAULT}, ensure_ascii=False))
+
+
+def bday_due(con, user_id: int, now: float | None = None):
+    """Gibt (Monate, Jahr) zurück, wenn dem Nutzer jetzt ein Geburtstagsgeschenk zusteht, sonst None.
+    Das Geschenk gilt am Geburtstag und 6 Tage danach (damit man es nicht verpasst) und einmal pro Jahr."""
+    now = now or time.time()
+    cfg = get_bday_cfg(con)
+    if not cfg["on"]:
+        return None
+    row = con.execute("SELECT month, day, gift_year FROM birthdays WHERE user_id = ?", (user_id,)).fetchone()
+    p = get_profile(con, user_id, now)
+    if not row or is_admin(p):
+        return None
+    if p["auto_renew"] and p["pro_until"] > now and payments_mode() == "stripe":
+        return None  # laufendes bezahltes Abo: die Verlängerung kommt von Stripe, ein Geschenk würde überschrieben
+    u = con.execute("SELECT created FROM users WHERE id = ?", (user_id,)).fetchone()
+    if not u or now - u["created"] < int(cfg["min_days"]) * 86400:
+        return None
+    today_d = datetime.fromtimestamp(now, TZ).date()
+    for year in (today_d.year, today_d.year - 1):
+        m, dd = row["month"], row["day"]
+        if m == 2 and dd == 29 and not (year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)):
+            dd = 28
+        try:
+            bd = date(year, m, dd)
+        except ValueError:
+            continue
+        if 0 <= (today_d - bd).days <= 6 and row["gift_year"] < year:
+            return int(cfg["months"]), year
+    return None
 
 
 def get_stats(con, user_id: int) -> dict:
